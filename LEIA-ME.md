@@ -1,4 +1,4 @@
-# MetricMod — versão 0.7.6
+# MetricMod — versão 0.8.0
 
 Abra **MetricMod.html** com dois cliques (Chrome ou Edge). Funciona sem internet e sem instalar nada.
 Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR.md).
@@ -16,6 +16,10 @@ Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR
 3. Escolha a medição na barra à esquerda e siga a instrução que aparece no topo:
    - **Área → Clicar no objeto**: o contorno para na borda mais nítida entre o objeto e o fundo (não depende só da cor).
      Se entrar fundo, use **Marcar fundo** (ou Alt+clique) sobre a parte errada; se faltar parte, **Marcar objeto** (ou Shift+clique).
+   - **Área → IA: clique inteligente**: clique no objeto e a IA recorta o contorno (Shift+clique acrescenta, Alt+clique tira).
+     **Remover fundo (IA)** separa todos os objetos do fundo de uma vez. Os modelos rodam no aparelho; na primeira vez são
+     baixados (cerca de 40 MB e 224 MB) e ficam guardados. A medida continua com as regras do ImageJ. **Salvar recorte sem fundo**
+     gera um PNG só com o objeto selecionado.
    - **Área → Contorno magnético**: clique num ponto da borda e vá clicando ao redor; a linha gruda na borda. Enter fecha.
    - **Área → Contornar à mão** ou **Polígono**: desenho livre.
    - **Detectar objetos**: encontra e mede todos os objetos da foto de uma vez; "Refinar bordas" ajusta cada contorno à borda nítida;

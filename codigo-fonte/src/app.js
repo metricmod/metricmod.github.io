@@ -524,22 +524,26 @@
       else h = msg('Trace uma linha sobre o objeto de medida conhecida.', 'Por exemplo, de 0 a 10 cm na régua. Dê zoom para marcar as pontas com precisão.') +
         (S.scale ? `<div class="ctl"><button class="gbtn" data-a="scaleClear">Remover escala</button></div>` : '');
     } else if (S.tool === 'area') {
-      const modes = `<div class="seg">${[['click', 'Clicar no objeto'], ['magnetic', 'Contorno magnético'], ['free', 'À mão'], ['poly', 'Polígono'], ['rect', 'Retângulo'], ['oval', 'Elipse']].map(([m, t]) => `<button data-a="mode" data-v="${m}" class="${f.mode === m ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-      const so = selObj(), canSeed = so && so.seeds;
+      const modes = `<div class="seg">${[['click', 'Clicar no objeto'], ['ai', 'IA: clique inteligente'], ['magnetic', 'Contorno magnético'], ['free', 'À mão'], ['poly', 'Polígono'], ['rect', 'Retângulo'], ['oval', 'Elipse']].map(([m, t]) => `<button data-a="mode" data-v="${m}" class="${f.mode === m ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+      const so = selObj(), canSeed = so && (f.mode === 'ai' ? so.ai : so.seeds);
       const sub = {
         free: 'Segure o botão e contorne a região. Ao soltar, a área é calculada.',
         rect: 'Arraste de um canto ao outro.', oval: 'Arraste de um canto ao outro do retângulo que contém a elipse.',
         poly: 'Clique para marcar os cantos. Clique no primeiro ponto ou pressione Enter para fechar.',
         magnetic: 'Clique num ponto da borda e vá clicando ao redor: a linha gruda sozinha na borda. Feche clicando no primeiro ponto ou com Enter. Backspace desfaz o último trecho.',
+        ai: f.seed === 'fg' ? 'Clique na parte do objeto que ficou de fora.' : f.seed === 'bg' ? 'Clique na parte que entrou por engano.' :
+          `Clique no objeto: a IA recorta o contorno. Shift+clique acrescenta uma parte que faltou; Alt+clique tira uma parte que sobrou. ${window.MM_IA && MM_IA.baixado('sam') ? 'O modelo já está guardado neste aparelho.' : 'Na primeira vez o modelo (cerca de 40 MB) é baixado e fica guardado para usar sem internet.'} Nada é enviado: a IA roda neste aparelho.`,
         click: f.seed === 'fg' ? 'Clique ou risque sobre a parte do objeto que ficou de fora.' : f.seed === 'bg' ? 'Clique ou risque sobre o fundo que entrou por engano no contorno.' :
           'Clique dentro do objeto. O contorno para na borda mais nítida entre o objeto e o fundo. Atalhos: Shift+clique marca objeto, Alt+clique marca fundo.',
       }[f.mode];
       const main = f.last ? `${f.last}. Meça a próxima região ou escolha outra ferramenta.` : 'Selecione a região que deseja saber a área.';
       const roles = S.measureInt || S.role ? `<div class="ctl"><span class="lbl2">Marcando:</span><div class="seg">${[['', 'Objeto'], ['fundo', 'Fundo (referência)']].concat(S.protocol && S.protocol.id === 'cicatrizacao' ? [['fenda', 'Fenda']] : []).map(([r, t]) => `<button data-a="role" data-v="${r}" class="${(S.role || '') === r ? 'on' : ''}">${t}</button>`).join('')}</div></div>` : '';
-      h = msg(main, sub) + `<div class="ctl">${modes}</div>` + roles + (f.mode === 'click' ? `<div class="ctl">
+      h = msg(main, sub) + `<div class="ctl">${modes}</div>` + roles + (f.mode === 'ai' ? `<div class="ctl"><div class="seg">${[['new', 'Novo objeto'], ['fg', 'Acrescentar parte'], ['bg', 'Tirar parte']].map(([m, t]) => `<button data-a="seed" data-v="${m}" class="${(f.seed || 'new') === m ? 'on' : ''}" ${m !== 'new' && !canSeed ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+        <label><input type="checkbox" id="gFill" ${S.fill ? 'checked' : ''}> Incluir furos</label>
+        <button class="gbtn" data-a="aiBg" title="Separa automaticamente o primeiro plano do fundo e mede cada objeto">Remover fundo (IA)</button></div>` : '') + (f.mode === 'click' ? `<div class="ctl">
         <div class="seg">${[['new', 'Novo objeto'], ['fg', 'Marcar objeto'], ['bg', 'Marcar fundo']].map(([m, t]) => `<button data-a="seed" data-v="${m}" class="${(f.seed || 'new') === m ? 'on' : ''}" ${m !== 'new' && !canSeed ? 'disabled' : ''}>${t}</button>`).join('')}</div>
         <label><input type="checkbox" id="gFill" ${S.fill ? 'checked' : ''}> Incluir furos</label></div>` : '') +
-        (so && so.kind === 'area' ? `<div class="ctl"><button class="gbtn" data-a="goEdit">Ajustar contorno</button></div>` : '');
+        (so && so.kind === 'area' ? `<div class="ctl"><button class="gbtn" data-a="goEdit">Ajustar contorno</button><button class="gbtn" data-a="cutout" title="PNG só com o objeto, sem fundo">Salvar recorte sem fundo</button></div>` : '');
     } else if (S.tool === 'detect') {
       const cnt = S.previewCount == null ? '…' : S.previewCount;
       const minDisp = S.scale ? +(S.minArea * k() * k()).toPrecision(3) : S.minArea;
@@ -714,6 +718,8 @@
       case 'detectAllPhotos': runBatch('detect'); break;
       case 'colAllPhotos': runBatch('colony'); break;
       case 'goEdit': setTool('edit'); break;
+      case 'aiBg': aiFundo(); break;
+      case 'cutout': saveCutout(); break;
       case 'close': setTool(null); break;
       case 'scaleRedo': S.flow = { stage: 'draw' }; renderGuide(); render(); break;
       case 'scaleClear': pushUndo(); S.scale = null; refreshAll(); toast('Escala removida. Resultados em pixels.'); break;
@@ -935,6 +941,58 @@
       refreshAll();
     });
   }
+  /* ---------- Recorte por IA (src/ia.js) ---------- */
+  let aiBusy = false;
+  const aiProg = () => { let last = 0; return (l, t) => { const now = Date.now(); if (now - last < 400) return; last = now; toast(`Baixando o modelo de IA: ${nf(l / 1048576, 0)} de ${nf(t / 1048576, 0)} MB`); }; };
+  const aiOk = (k) => {
+    if (!window.MM_IA) { toast('A IA não está disponível nesta cópia do MetricMod.'); return false; }
+    if (MM_IA.baixado(k)) return true;
+    const m = MM_IA.MODELS[k];
+    if (!navigator.onLine) { toast('Para usar a IA pela primeira vez é preciso internet, para baixar o modelo.'); return false; }
+    return confirm(`Baixar o modelo de IA "${m.nome}" (cerca de ${m.mb} MB)? É baixado só uma vez e fica guardado neste aparelho. As fotos não são enviadas: a IA roda aqui.`);
+  };
+  const aiMask = (bin) => { const m = MM.newMask(0, 0, S.W, S.H); m.data = bin; let c = MM.cropMask(m); if (S.fill && MM.maskCount(c)) c = MM.cropMask(MM.fillHoles(c)); return c; };
+  async function aiClick(x, y, kind) {
+    if (aiBusy || !aiOk('sam')) return;
+    const o = selObj(), pts = kind === 'new' ? [[x, y, 1]] : o.ai.pts.concat([[x, y, kind === 'bg' ? 0 : 1]]);
+    aiBusy = true; busy(true);
+    try {
+      const r = await MM_IA.samMascara(curUid(), S.rgba, S.W, S.H, pts, aiProg());
+      const m = aiMask(r.mask);
+      if (!MM.maskCount(m)) { toast('A IA não encontrou um objeto aqui. Clique bem dentro dele.'); return; }
+      pushUndo();
+      if (kind === 'new') { const n = addObj({ kind: 'area', method: 'ia', mask: m, poly: null, ai: { pts } }); S.sel = n.id; S.flow.last = `${objName(n)} medida: ${fmtArea(measureArea(n).area)}`; }
+      else { o.mask = m; o.ai = { pts }; o.edited = false; o.poly = null; o.int = null; S.flow.last = `${objName(o)} medida: ${fmtArea(measureArea(o).area)}`; }
+      refreshAll();
+    } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}). Use "Clicar no objeto".`); }
+    finally { aiBusy = false; busy(false); }
+  }
+  async function aiFundo() {
+    if (aiBusy || !S.img || !aiOk('fundo')) return;
+    aiBusy = true; busy(true); toast('Separando o primeiro plano do fundo…');
+    try {
+      const alpha = await MM_IA.fundo(S.rgba, S.W, S.H, aiProg()), N = S.W * S.H, bin = new Uint8Array(N);
+      for (let i = 0; i < N; i++) bin[i] = alpha[i] >= 128 ? 1 : 0;
+      const { lab, comps } = MM.label(bin, S.W, S.H), min = Math.max(S.minArea || 0, Math.round(N * 0.0002));
+      const list = comps.filter((c) => c.area >= min);
+      if (!list.length) { toast('A IA não encontrou objetos em primeiro plano nesta foto.'); return; }
+      pushUndo();
+      for (const c of list) { let m = MM.maskFromLabel(lab, S.W, c); if (S.fill) m = MM.cropMask(MM.fillHoles(m)); addObj({ kind: 'area', method: 'ia', mask: m, poly: null }); }
+      S.flow.last = `${list.length} objeto${list.length === 1 ? '' : 's'} separado${list.length === 1 ? '' : 's'} do fundo pela IA`; refreshAll();
+    } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}).`); }
+    finally { aiBusy = false; busy(false); }
+  }
+  // PNG com o objeto selecionado e fundo transparente (recorte do tamanho do objeto, pixels originais).
+  function saveCutout() {
+    const o = selObj(); if (!o || o.kind !== 'area' || !o.mask) { toast('Selecione uma área para salvar o recorte.'); return; }
+    const m = o.mask, c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+    const x = c.getContext('2d'), im = x.createImageData(m.w, m.h);
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      const k = ((j + m.y) * S.W + i + m.x) * 4, q = (j * m.w + i) * 4;
+      im.data[q] = S.rgba[k]; im.data[q + 1] = S.rgba[k + 1]; im.data[q + 2] = S.rgba[k + 2]; im.data[q + 3] = m.data[j * m.w + i] ? 255 : 0;
+    }
+    x.putImageData(im, 0, 0); c.toBlob((b) => { download(b, `${baseName()}-${objName(o)}-recorte.png`); toast('Recorte salvo na pasta de downloads.'); }, 'image/png');
+  }
   function addSeed(o, kind, stroke) {
     later(() => { pushUndo(); o.seeds[kind].push(stroke); resegment(o, false); });
   }
@@ -1039,6 +1097,10 @@
         let kind = e.altKey ? 'bg' : e.shiftKey ? 'fg' : (f.seed || 'new');
         const o = selObj(); if (kind !== 'new' && !(o && o.seeds)) kind = 'new';
         f.temp = { type: 'free', pts: [clampImg(p)], erase: kind === 'bg', seed: kind }; S.drag = { type: 'seed', kind };
+      } else if (f.mode === 'ai') {
+        if (p.x < 0 || p.y < 0 || p.x >= S.W || p.y >= S.H) return;
+        let kind = e.altKey ? 'bg' : e.shiftKey ? 'fg' : (f.seed || 'new'); const o = selObj(); if (kind !== 'new' && !(o && o.ai)) kind = 'new';
+        aiClick(p.x, p.y, kind);
       } else if (f.mode === 'magnetic') magClick(p);
       else if (f.mode === 'rect' || f.mode === 'oval') { const q = clampImg(p); f.temp = { type: 'box', a: q, b: q, oval: f.mode === 'oval' }; S.drag = { type: 'box', for: 'area' }; }
       return;
