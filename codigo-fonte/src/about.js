@@ -102,6 +102,7 @@
       ['Desvio do ágar numa placa com luz irregular (10.607 pontos)', '8,06 sem correção', '2,42 com correção', '−70%'],
       ['Leitura de JPG e PNG no navegador (6 imagens, 6,16 milhões de pixels)', 'cinza do ImageJ 1.54u', 'idênticos', '0'],
       ['PNG com transparência (cor e paleta), 16 bits em cinza e entrelaçado', 'ImageJ 1.54u', 'idênticos', '0'],
+      ['IA: clique inteligente × clique no objeto (método validado), 4 objetos da foto de exemplo', 'clique no objeto', 'sobreposição 0,980 a 0,994', 'área −1,3% a −0,4%'],
       ['Girar 90° quatro vezes; espelhar duas vezes', 'foto original', 'pixels idênticos', '0'],
     ],
     validationNote: 'Testes feitos com imagens geradas por computador, em que o valor real é conhecido, e com o ImageJ 1.54u compilado do código-fonte oficial. A validação com amostras reais de laboratório está em andamento e será publicada aqui.',
@@ -115,6 +116,7 @@
     ],
 
     changelog: [
+      ['0.8.2', 'Aviso de download da IA só aparece quando o modelo está sendo baixado.'],
       ['0.8.1', 'Remover fundo (IA) passa a usar a detecção do MetricMod com o refinamento do SlimSAM, que cabe na memória de computadores e celulares.'],
       ['0.8.0', 'Recorte por IA, opcional e no próprio aparelho (SlimSAM): clique inteligente e remover fundo. Salvar recorte sem fundo (PNG) de qualquer área.'],
       ['0.7.6', 'PNG com transparência: partes transparentes compostas sobre fundo branco, como no ImageJ. PNG de 16 bits em cinza: valores originais mantidos, como no ImageJ (antes o navegador os reduzia a 8 bits).'],

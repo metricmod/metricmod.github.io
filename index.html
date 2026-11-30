@@ -306,7 +306,7 @@ td .del:hover { color: var(--danger); }
 </head>
 <body>
 <header id="top">
-  <div id="brand" title="MetricMod 0.8.1"><svg viewBox="0 0 24 24" fill="none" stroke="#35c2a6" stroke-width="2"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>MetricMod<button id="verBadge" title="Novidades desta versão">v0.8.1</button></div>
+  <div id="brand" title="MetricMod 0.8.2"><svg viewBox="0 0 24 24" fill="none" stroke="#35c2a6" stroke-width="2"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>MetricMod<button id="verBadge" title="Novidades desta versão">v0.8.2</button></div>
   <button class="tbtn" id="btnOpen" title="Abrir uma ou várias imagens (Ctrl+O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="lbl">Abrir imagens</span></button>
   <input type="file" id="file" accept="image/*,.tif,.tiff,.heic,.heif,.metricmod" multiple hidden>
   <input type="file" id="folder" webkitdirectory multiple hidden>
@@ -1690,6 +1690,7 @@ td .del:hover { color: var(--danger); }
       ['Desvio do ágar numa placa com luz irregular (10.607 pontos)', '8,06 sem correção', '2,42 com correção', '−70%'],
       ['Leitura de JPG e PNG no navegador (6 imagens, 6,16 milhões de pixels)', 'cinza do ImageJ 1.54u', 'idênticos', '0'],
       ['PNG com transparência (cor e paleta), 16 bits em cinza e entrelaçado', 'ImageJ 1.54u', 'idênticos', '0'],
+      ['IA: clique inteligente × clique no objeto (método validado), 4 objetos da foto de exemplo', 'clique no objeto', 'sobreposição 0,980 a 0,994', 'área −1,3% a −0,4%'],
       ['Girar 90° quatro vezes; espelhar duas vezes', 'foto original', 'pixels idênticos', '0'],
     ],
     validationNote: 'Testes feitos com imagens geradas por computador, em que o valor real é conhecido, e com o ImageJ 1.54u compilado do código-fonte oficial. A validação com amostras reais de laboratório está em andamento e será publicada aqui.',
@@ -1703,6 +1704,7 @@ td .del:hover { color: var(--danger); }
     ],
 
     changelog: [
+      ['0.8.2', 'Aviso de download da IA só aparece quando o modelo está sendo baixado.'],
       ['0.8.1', 'Remover fundo (IA) passa a usar a detecção do MetricMod com o refinamento do SlimSAM, que cabe na memória de computadores e celulares.'],
       ['0.8.0', 'Recorte por IA, opcional e no próprio aparelho (SlimSAM): clique inteligente e remover fundo. Salvar recorte sem fundo (PNG) de qualquer área.'],
       ['0.7.6', 'PNG com transparência: partes transparentes compostas sobre fundo branco, como no ImageJ. PNG de 16 bits em cinza: valores originais mantidos, como no ImageJ (antes o navegador os reduzia a 8 bits).'],
@@ -1831,7 +1833,7 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = '0.8.1', AB = window.MM_ABOUT;
+  const APP_VERSION = '0.8.2', AB = window.MM_ABOUT;
   const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('canvasWrap'), guide = $('guide');
   const COLORS = ['#ff3d7f', '#00b3e6', '#ffb000', '#8f6bff', '#00c48c', '#ff6b2c', '#e040fb', '#4fc3f7'];
   const PREFIX = { area: 'A', length: 'C', lw: 'CL', count: 'N', colony: 'P', angle: 'AN', coverage: 'CB', bands: 'G', profile: 'PL' };
@@ -2772,7 +2774,7 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
   }
   /* ---------- Recorte por IA (src/ia.js) ---------- */
   let aiBusy = false;
-  const aiProg = () => { let last = 0; return (l, t) => { const now = Date.now(); if (now - last < 400) return; last = now; toast(`Baixando o modelo de IA: ${nf(l / 1048576, 0)} de ${nf(t / 1048576, 0)} MB`); }; };
+  const aiProg = () => { let last = 0; return (l, t) => { const now = Date.now(); if (now - last < 400 || !t || t < 1048576 || l >= t) return; last = now; toast(`Baixando o modelo de IA: ${nf(l / 1048576, 0)} de ${nf(t / 1048576, 0)} MB`); }; };
   const aiOk = (k) => {
     if (!window.MM_IA) { toast('A IA não está disponível nesta cópia do MetricMod.'); return false; }
     if (MM_IA.baixado(k)) return true;

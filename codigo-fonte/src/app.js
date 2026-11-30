@@ -943,7 +943,7 @@
   }
   /* ---------- Recorte por IA (src/ia.js) ---------- */
   let aiBusy = false;
-  const aiProg = () => { let last = 0; return (l, t) => { const now = Date.now(); if (now - last < 400) return; last = now; toast(`Baixando o modelo de IA: ${nf(l / 1048576, 0)} de ${nf(t / 1048576, 0)} MB`); }; };
+  const aiProg = () => { let last = 0; return (l, t) => { const now = Date.now(); if (now - last < 400 || !t || t < 1048576 || l >= t) return; last = now; toast(`Baixando o modelo de IA: ${nf(l / 1048576, 0)} de ${nf(t / 1048576, 0)} MB`); }; };
   const aiOk = (k) => {
     if (!window.MM_IA) { toast('A IA não está disponível nesta cópia do MetricMod.'); return false; }
     if (MM_IA.baixado(k)) return true;
