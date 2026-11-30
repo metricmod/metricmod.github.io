@@ -174,6 +174,16 @@
     return res;
   };
 
+  // Ponto mais interno de uma máscara (máximo do mapa de distância), em coordenadas da imagem.
+  MM.innerPoint = (m) => {
+    const w = m.w, h = m.h, d = new Int32Array(w * h), INF = 1e9;
+    for (let i = 0; i < w * h; i++) d[i] = m.data[i] ? INF : 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!d[i]) continue; const a = x ? d[i - 1] : 0, b = y ? d[i - w] : 0; d[i] = Math.min(d[i], a + 1, b + 1); }
+    let best = 0, bi = -1;
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!d[i]) continue; const a = x < w - 1 ? d[i + 1] : 0, b = y < h - 1 ? d[i + w] : 0; d[i] = Math.min(d[i], a + 1, b + 1); if (d[i] > best) { best = d[i]; bi = i; } }
+    return bi < 0 ? [m.x, m.y] : [m.x + (bi % w), m.y + ((bi / w) | 0)];
+  };
+
   MM.tracedPerimeter = (pts) => {
     const n = pts.length; if (n < 4) return 0;
     let sumdx = 0, sumdy = 0, nCorners = 0;

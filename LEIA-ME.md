@@ -17,8 +17,8 @@ Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR
    - **Área → Clicar no objeto**: o contorno para na borda mais nítida entre o objeto e o fundo (não depende só da cor).
      Se entrar fundo, use **Marcar fundo** (ou Alt+clique) sobre a parte errada; se faltar parte, **Marcar objeto** (ou Shift+clique).
    - **Área → IA: clique inteligente**: clique no objeto e a IA recorta o contorno (Shift+clique acrescenta, Alt+clique tira).
-     **Remover fundo (IA)** separa todos os objetos do fundo de uma vez. Os modelos rodam no aparelho; na primeira vez são
-     baixados (cerca de 40 MB e 224 MB) e ficam guardados. A medida continua com as regras do ImageJ. **Salvar recorte sem fundo**
+     **Remover fundo (IA)** separa todos os objetos do fundo de uma vez. O modelo roda no aparelho; na primeira vez é
+     baixado (cerca de 40 MB) e fica guardado. A medida continua com as regras do ImageJ. **Salvar recorte sem fundo**
      gera um PNG só com o objeto selecionado.
    - **Área → Contorno magnético**: clique num ponto da borda e vá clicando ao redor; a linha gruda na borda. Enter fecha.
    - **Área → Contornar à mão** ou **Polígono**: desenho livre.

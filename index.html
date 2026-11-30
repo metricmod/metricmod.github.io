@@ -581,6 +581,16 @@ td .del:hover { color: var(--danger); }
     return res;
   };
 
+  // Ponto mais interno de uma máscara (máximo do mapa de distância), em coordenadas da imagem.
+  MM.innerPoint = (m) => {
+    const w = m.w, h = m.h, d = new Int32Array(w * h), INF = 1e9;
+    for (let i = 0; i < w * h; i++) d[i] = m.data[i] ? INF : 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!d[i]) continue; const a = x ? d[i - 1] : 0, b = y ? d[i - w] : 0; d[i] = Math.min(d[i], a + 1, b + 1); }
+    let best = 0, bi = -1;
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!d[i]) continue; const a = x < w - 1 ? d[i + 1] : 0, b = y < h - 1 ? d[i + w] : 0; d[i] = Math.min(d[i], a + 1, b + 1); if (d[i] > best) { best = d[i]; bi = i; } }
+    return bi < 0 ? [m.x, m.y] : [m.x + (bi % w), m.y + ((bi / w) | 0)];
+  };
+
   MM.tracedPerimeter = (pts) => {
     const n = pts.length; if (n < 4) return 0;
     let sumdx = 0, sumdy = 0, nCorners = 0;
@@ -1597,8 +1607,8 @@ td .del:hover { color: var(--danger); }
         d: 'A imagem é suavizada (média 3×3) e a força de borda é calculada pelo operador de Sobel em cada canal de cor, usando o maior valor. A partir do ponto clicado, a região cresce absorvendo primeiro os pixels de borda mais fraca. A área em função do nível de borda tem um salto quando a região "vaza" pela borda do objeto; o contorno é a região estável logo antes do maior salto. A posição exata da borda é ajustada por watershed com marcadores, que a coloca onde a borda é mais nítida. Marcas de fundo e de objeto feitas pelo usuário restringem o resultado.',
         r: 'Beucher, S.; Meyer, F. The morphological approach to segmentation: the watershed transformation. In: Dougherty, E. (ed.). <i>Mathematical Morphology in Image Processing</i>. Marcel Dekker, 1993, p. 433–481.' },
       { t: 'Recorte por inteligência artificial (opcional)',
-        d: '<b>IA: clique inteligente</b> usa o SlimSAM, versão compactada do Segment Anything: a partir dos pontos clicados (objeto e fundo), o modelo gera a máscara do objeto. <b>Remover fundo (IA)</b> usa o BiRefNet lite, que separa o primeiro plano do fundo na foto inteira; pixels com opacidade a partir de 50% contam como objeto, e cada região separada vira um objeto. Os modelos rodam no próprio aparelho (nada é enviado), são baixados na primeira vez e ficam guardados. A IA só produz a máscara: a área, o perímetro, o Feret e a intensidade são medidos depois com as mesmas regras do ImageJ. O resultado da IA pode variar com o tipo de foto; confira o contorno e corrija com Acrescentar parte, Tirar parte ou Ajustar contorno.',
-        r: 'Kirillov, A. et al. Segment Anything. <i>Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)</i>, 2023, p. 4015–4026. Chen, Z. et al. 0.1% Data Makes Segment Anything Slim. arXiv:2312.05284, 2023. Zheng, P. et al. Bilateral Reference for High-Resolution Dichotomous Image Segmentation. <i>CAAI Artificial Intelligence Research</i>, v. 3, 9150038, 2024.' },
+        d: '<b>IA: clique inteligente</b> usa o SlimSAM, versão compactada do Segment Anything: a partir dos pontos clicados (objeto e fundo), o modelo gera a máscara do objeto. <b>Remover fundo (IA)</b> acha os objetos com a detecção clássica (limiar de Otsu sobre a distância de cor ao fundo) e refina o contorno de cada um com o SlimSAM, clicando no ponto mais interno do objeto; se a IA devolver uma região muito diferente, fica o contorno da detecção. O modelo (cerca de 40 MB) roda no próprio aparelho (nada é enviado), é baixado na primeira vez e fica guardado. A IA só produz a máscara: a área, o perímetro, o Feret e a intensidade são medidos depois com as mesmas regras do ImageJ. O resultado da IA pode variar com o tipo de foto; confira o contorno e corrija com Acrescentar parte, Tirar parte ou Ajustar contorno.',
+        r: 'Kirillov, A. et al. Segment Anything. <i>Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)</i>, 2023, p. 4015–4026. Chen, Z. et al. 0.1% Data Makes Segment Anything Slim. arXiv:2312.05284, 2023.' },
       { t: 'Contorno magnético',
         d: 'Entre um ponto e outro clicados, o caminho segue a borda: é o caminho de menor custo (algoritmo de Dijkstra) numa imagem de custo que é baixa onde a borda é forte. O contorno final é medido como uma área desenhada.',
         r: 'Mortensen, E. N.; Barrett, W. A. Intelligent scissors for image composition. <i>Proceedings of SIGGRAPH 95</i>, 1995, p. 191–198.' },
@@ -1689,11 +1699,11 @@ td .del:hover { color: var(--danger); }
       'Referência do ImageJ: Schneider, C. A.; Rasband, W. S.; Eliceiri, K. W. NIH Image to ImageJ: 25 years of image analysis. <i>Nature Methods</i>, v. 9, p. 671–675, 2012.',
       'Os demais métodos estão citados junto de cada ferramenta.',
       'Código-fonte aberto sob a licença MIT: https://github.com/metricmod/metricmod.github.io',
-      'Recorte por IA: Transformers.js (Hugging Face, licença Apache 2.0), modelo SlimSAM-77 (licença Apache 2.0) e modelo BiRefNet lite (licença MIT), baixados sob demanda.',
+      'Recorte por IA: Transformers.js (Hugging Face, licença Apache 2.0) e modelo SlimSAM-77 (licença Apache 2.0), baixados sob demanda.',
     ],
 
     changelog: [
-      ['0.8.0', 'Recorte por IA, opcional e no próprio aparelho: clique inteligente (SlimSAM) e remover fundo (BiRefNet lite). Salvar recorte sem fundo (PNG) de qualquer área.'],
+      ['0.8.0', 'Recorte por IA, opcional e no próprio aparelho (SlimSAM): clique inteligente e remover fundo. Salvar recorte sem fundo (PNG) de qualquer área.'],
       ['0.7.6', 'PNG com transparência: partes transparentes compostas sobre fundo branco, como no ImageJ. PNG de 16 bits em cinza: valores originais mantidos, como no ImageJ (antes o navegador os reduzia a 8 bits).'],
       ['0.7.5', 'Cobertura: critérios escuro e claro iguais ao limiar de Otsu do ImageJ; com uma área desenhada, o limiar é calculado só dentro dela, como no ImageJ.'],
       ['0.7.4', 'Perímetro dos objetos detectados, perímetro de seleções à mão livre e perfil de linha calculados exatamente como no ImageJ (antes: até 0,15% no perímetro de formas com cantos agudos e 0,33 nível de cinza no perfil).'],
@@ -1755,7 +1765,8 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
    Modelos (baixados na primeira vez e guardados pelo navegador para uso sem internet):
    - SlimSAM-77 (Segment Anything compactado; Chen et al., 2023; Kirillov et al., 2023), licença Apache 2.0:
      recorta o objeto indicado por cliques (pontos positivos e negativos).
-   - BiRefNet lite (Zheng et al., 2024), licença MIT: separa automaticamente o primeiro plano do fundo.
+   "Remover fundo" usa a detecção clássica do MetricMod para achar os objetos e o mesmo SlimSAM para refinar o contorno
+   de cada um (o BiRefNet foi testado, mas excede a memória do navegador ao processar a imagem de 1024 × 1024).
    Biblioteca: Transformers.js (Hugging Face), licença Apache 2.0, carregada sob demanda.
    A IA só produz a máscara; as medidas são feitas depois com as mesmas regras do ImageJ (contagem de pixels,
    contorno traçado, Feret). */
@@ -1764,7 +1775,6 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
   const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3';
   const MODELS = {
     sam: { id: 'Xenova/slimsam-77-uniform', nome: 'SlimSAM (clique inteligente)', mb: 40 },
-    fundo: { id: 'onnx-community/BiRefNet_lite-ONNX', nome: 'BiRefNet lite (remover fundo)', mb: 224 },
   };
   let tf = null; const loaded = {};
   const lib = async () => {
@@ -1784,8 +1794,7 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
       const T = await lib(), dev = await device(), m = MODELS[k];
       const opts = { device: dev, dtype: 'fp32', progress_callback: prog(onProg) };
       let model, processor;
-      if (k === 'sam') { model = await T.SamModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) }); }
-      else { model = await T.AutoModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) }); }
+      model = await T.SamModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) });
       try { localStorage.setItem(KEY(k), '1'); } catch { /* sem armazenamento */ }
       loaded[k] = { model, processor, device: dev };
       return loaded[k];
@@ -1812,14 +1821,6 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
       const d = masks[0].data, N = W * H, m = new Uint8Array(N);
       for (let i = 0; i < N; i++) m[i] = d[best * N + i] ? 1 : 0;
       return { mask: m, score: sc[best] };
-    },
-    // Separa o primeiro plano do fundo na foto inteira. Devolve Uint8Array W×H com a opacidade (0–255).
-    async fundo(rgba, W, H, onProg) {
-      const T = await lib(), s = await IA.carregar('fundo', onProg);
-      const image = toRaw(T, rgba, W, H), { pixel_values } = await s.processor(image);
-      const { output_image } = await s.model({ input_image: pixel_values });
-      const alpha = await T.RawImage.fromTensor(output_image[0].sigmoid().mul(255).to('uint8')).resize(W, H);
-      return alpha.data;
     },
   };
   root.MM_IA = IA;
@@ -2794,18 +2795,24 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
     } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}). Use "Clicar no objeto".`); }
     finally { aiBusy = false; busy(false); }
   }
+  // Remover fundo: a detecção clássica acha os objetos (limiar de Otsu sobre a distância ao fundo, como em Detectar objetos)
+  // e o SlimSAM refina o contorno de cada um, com um clique no ponto mais interno do objeto.
   async function aiFundo() {
-    if (aiBusy || !S.img || !aiOk('fundo')) return;
-    aiBusy = true; busy(true); toast('Separando o primeiro plano do fundo…');
+    if (aiBusy || !S.img || !aiOk('sam')) return;
+    aiBusy = true; busy(true); toast('Separando os objetos do fundo…');
     try {
-      const alpha = await MM_IA.fundo(S.rgba, S.W, S.H, aiProg()), N = S.W * S.H, bin = new Uint8Array(N);
-      for (let i = 0; i < N; i++) bin[i] = alpha[i] >= 128 ? 1 : 0;
-      const { lab, comps } = MM.label(bin, S.W, S.H), min = Math.max(S.minArea || 0, Math.round(N * 0.0002));
-      const list = comps.filter((c) => c.area >= min);
-      if (!list.length) { toast('A IA não encontrou objetos em primeiro plano nesta foto.'); return; }
-      pushUndo();
-      for (const c of list) { let m = MM.maskFromLabel(lab, S.W, c); if (S.fill) m = MM.cropMask(MM.fillHoles(m)); addObj({ kind: 'area', method: 'ia', mask: m, poly: null }); }
-      S.flow.last = `${list.length} objeto${list.length === 1 ? '' : 's'} separado${list.length === 1 ? '' : 's'} do fundo pela IA`; refreshAll();
+      const det = ensureDet(), cand = MM.detectAll(det, S.W, S.H, { threshold: thresholdFromSens(), minArea: Math.max(S.minArea || 0, Math.round(S.W * S.H * 0.0002)), fillHoles: true });
+      if (!cand.length) { toast('Não encontrei objetos separados do fundo nesta foto. Use o clique inteligente em cada objeto.'); return; }
+      const out = [];
+      for (const c of cand) {
+        const [x, y] = MM.innerPoint(c), n0 = MM.maskCount(c);
+        const r = await MM_IA.samMascara(curUid(), S.rgba, S.W, S.H, [[x + 0.5, y + 0.5, 1]], aiProg());
+        let m = aiMask(r.mask); const n = MM.maskCount(m);
+        if (!n || n > 3 * n0 || n < n0 / 3) m = c; // a IA pegou outra coisa: fica o contorno da detecção
+        out.push(m);
+      }
+      pushUndo(); for (const m of out) addObj({ kind: 'area', method: 'ia', mask: m, poly: null });
+      S.flow.last = `${out.length} objeto${out.length === 1 ? '' : 's'} separado${out.length === 1 ? '' : 's'} do fundo`; refreshAll();
     } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}).`); }
     finally { aiBusy = false; busy(false); }
   }

@@ -967,18 +967,24 @@
     } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}). Use "Clicar no objeto".`); }
     finally { aiBusy = false; busy(false); }
   }
+  // Remover fundo: a detecção clássica acha os objetos (limiar de Otsu sobre a distância ao fundo, como em Detectar objetos)
+  // e o SlimSAM refina o contorno de cada um, com um clique no ponto mais interno do objeto.
   async function aiFundo() {
-    if (aiBusy || !S.img || !aiOk('fundo')) return;
-    aiBusy = true; busy(true); toast('Separando o primeiro plano do fundo…');
+    if (aiBusy || !S.img || !aiOk('sam')) return;
+    aiBusy = true; busy(true); toast('Separando os objetos do fundo…');
     try {
-      const alpha = await MM_IA.fundo(S.rgba, S.W, S.H, aiProg()), N = S.W * S.H, bin = new Uint8Array(N);
-      for (let i = 0; i < N; i++) bin[i] = alpha[i] >= 128 ? 1 : 0;
-      const { lab, comps } = MM.label(bin, S.W, S.H), min = Math.max(S.minArea || 0, Math.round(N * 0.0002));
-      const list = comps.filter((c) => c.area >= min);
-      if (!list.length) { toast('A IA não encontrou objetos em primeiro plano nesta foto.'); return; }
-      pushUndo();
-      for (const c of list) { let m = MM.maskFromLabel(lab, S.W, c); if (S.fill) m = MM.cropMask(MM.fillHoles(m)); addObj({ kind: 'area', method: 'ia', mask: m, poly: null }); }
-      S.flow.last = `${list.length} objeto${list.length === 1 ? '' : 's'} separado${list.length === 1 ? '' : 's'} do fundo pela IA`; refreshAll();
+      const det = ensureDet(), cand = MM.detectAll(det, S.W, S.H, { threshold: thresholdFromSens(), minArea: Math.max(S.minArea || 0, Math.round(S.W * S.H * 0.0002)), fillHoles: true });
+      if (!cand.length) { toast('Não encontrei objetos separados do fundo nesta foto. Use o clique inteligente em cada objeto.'); return; }
+      const out = [];
+      for (const c of cand) {
+        const [x, y] = MM.innerPoint(c), n0 = MM.maskCount(c);
+        const r = await MM_IA.samMascara(curUid(), S.rgba, S.W, S.H, [[x + 0.5, y + 0.5, 1]], aiProg());
+        let m = aiMask(r.mask); const n = MM.maskCount(m);
+        if (!n || n > 3 * n0 || n < n0 / 3) m = c; // a IA pegou outra coisa: fica o contorno da detecção
+        out.push(m);
+      }
+      pushUndo(); for (const m of out) addObj({ kind: 'area', method: 'ia', mask: m, poly: null });
+      S.flow.last = `${out.length} objeto${out.length === 1 ? '' : 's'} separado${out.length === 1 ? '' : 's'} do fundo`; refreshAll();
     } catch (err) { toast(`A IA não funcionou neste navegador (${err && err.message ? err.message : err}).`); }
     finally { aiBusy = false; busy(false); }
   }

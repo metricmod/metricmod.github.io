@@ -2,7 +2,8 @@
    Modelos (baixados na primeira vez e guardados pelo navegador para uso sem internet):
    - SlimSAM-77 (Segment Anything compactado; Chen et al., 2023; Kirillov et al., 2023), licença Apache 2.0:
      recorta o objeto indicado por cliques (pontos positivos e negativos).
-   - BiRefNet lite (Zheng et al., 2024), licença MIT: separa automaticamente o primeiro plano do fundo.
+   "Remover fundo" usa a detecção clássica do MetricMod para achar os objetos e o mesmo SlimSAM para refinar o contorno
+   de cada um (o BiRefNet foi testado, mas excede a memória do navegador ao processar a imagem de 1024 × 1024).
    Biblioteca: Transformers.js (Hugging Face), licença Apache 2.0, carregada sob demanda.
    A IA só produz a máscara; as medidas são feitas depois com as mesmas regras do ImageJ (contagem de pixels,
    contorno traçado, Feret). */
@@ -11,7 +12,6 @@
   const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3';
   const MODELS = {
     sam: { id: 'Xenova/slimsam-77-uniform', nome: 'SlimSAM (clique inteligente)', mb: 40 },
-    fundo: { id: 'onnx-community/BiRefNet_lite-ONNX', nome: 'BiRefNet lite (remover fundo)', mb: 224 },
   };
   let tf = null; const loaded = {};
   const lib = async () => {
@@ -31,8 +31,7 @@
       const T = await lib(), dev = await device(), m = MODELS[k];
       const opts = { device: dev, dtype: 'fp32', progress_callback: prog(onProg) };
       let model, processor;
-      if (k === 'sam') { model = await T.SamModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) }); }
-      else { model = await T.AutoModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) }); }
+      model = await T.SamModel.from_pretrained(m.id, opts); processor = await T.AutoProcessor.from_pretrained(m.id, { progress_callback: prog(onProg) });
       try { localStorage.setItem(KEY(k), '1'); } catch { /* sem armazenamento */ }
       loaded[k] = { model, processor, device: dev };
       return loaded[k];
@@ -59,14 +58,6 @@
       const d = masks[0].data, N = W * H, m = new Uint8Array(N);
       for (let i = 0; i < N; i++) m[i] = d[best * N + i] ? 1 : 0;
       return { mask: m, score: sc[best] };
-    },
-    // Separa o primeiro plano do fundo na foto inteira. Devolve Uint8Array W×H com a opacidade (0–255).
-    async fundo(rgba, W, H, onProg) {
-      const T = await lib(), s = await IA.carregar('fundo', onProg);
-      const image = toRaw(T, rgba, W, H), { pixel_values } = await s.processor(image);
-      const { output_image } = await s.model({ input_image: pixel_values });
-      const alpha = await T.RawImage.fromTensor(output_image[0].sigmoid().mul(255).to('uint8')).resize(W, H);
-      return alpha.data;
     },
   };
   root.MM_IA = IA;
