@@ -1,4 +1,4 @@
-# MetricMod — versão 0.8.0
+# MetricMod — versão 0.8.1
 
 Abra **MetricMod.html** com dois cliques (Chrome ou Edge). Funciona sem internet e sem instalar nada.
 Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR.md).

@@ -115,6 +115,7 @@
     ],
 
     changelog: [
+      ['0.8.1', 'Remover fundo (IA) passa a usar a detecção do MetricMod com o refinamento do SlimSAM, que cabe na memória de computadores e celulares.'],
       ['0.8.0', 'Recorte por IA, opcional e no próprio aparelho (SlimSAM): clique inteligente e remover fundo. Salvar recorte sem fundo (PNG) de qualquer área.'],
       ['0.7.6', 'PNG com transparência: partes transparentes compostas sobre fundo branco, como no ImageJ. PNG de 16 bits em cinza: valores originais mantidos, como no ImageJ (antes o navegador os reduzia a 8 bits).'],
       ['0.7.5', 'Cobertura: critérios escuro e claro iguais ao limiar de Otsu do ImageJ; com uma área desenhada, o limiar é calculado só dentro dela, como no ImageJ.'],
