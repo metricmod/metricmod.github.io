@@ -774,6 +774,81 @@
     return { W, H, rgba, cal: null, bits: 16, gray };
   };
 
+  /* ---------- Vídeo: leitura do MP4 (ISO BMFF) ----------
+     Lê a tabela de amostras da trilha de vídeo para decodificar cada quadro com o horário exato gravado no arquivo
+     (decodificação quadro a quadro pelo WebCodecs do navegador). read(pos, len) → Promise<Uint8Array>; size = tamanho. */
+  MM.parseMP4 = async (read, size) => {
+    const u32 = (b, o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+    const typ = (b, o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+    // caixas de nível superior: acha o moov sem ler o arquivo inteiro
+    let pos = 0, moov = null, frag = false;
+    while (pos + 8 <= size) {
+      const h = await read(pos, 16); let len = u32(h, 0); const t = typ(h, 4); let hdr = 8;
+      if (len === 1) { len = u32(h, 8) * 4294967296 + u32(h, 12); hdr = 16; } else if (len === 0) len = size - pos;
+      if (len < 8) break;
+      if (t === 'moov') moov = await read(pos + hdr, len - hdr);
+      if (t === 'moof') frag = true;
+      pos += len;
+    }
+    if (!moov) throw new Error('arquivo MP4 sem índice (moov)');
+    const kids = (b, s, e) => { const out = []; let o = s; while (o + 8 <= e) { let len = u32(b, o), hdr = 8; if (len === 1) { len = u32(b, o + 8) * 4294967296 + u32(b, o + 12); hdr = 16; } else if (len === 0) len = e - o; if (len < 8) break; out.push({ t: typ(b, o + 4), s: o + hdr, e: o + len }); o += len; } return out; };
+    const find = (b, s, e, path) => { let cur = { s, e }; for (const t of path) { const k = kids(b, cur.s, cur.e).find((x) => x.t === t); if (!k) return null; cur = k; } return cur; };
+    let trak = null;
+    for (const t of kids(moov, 0, moov.length).filter((x) => x.t === 'trak')) {
+      const h = find(moov, t.s, t.e, ['mdia', 'hdlr']); if (h && typ(moov, h.s + 8) === 'vide') { trak = t; break; }
+    }
+    if (!trak) throw new Error('o arquivo não tem trilha de vídeo');
+    const b = moov;
+    // rotação gravada pelo celular (matriz do tkhd)
+    const tk = find(b, trak.s, trak.e, ['tkhd']), tv = b[tk.s], mo = tk.s + (tv === 1 ? 52 : 40);
+    const fx = (o) => { const v = u32(b, o); return (v > 0x7fffffff ? v - 4294967296 : v) / 65536; };
+    const rot = ((Math.round(Math.atan2(fx(mo + 4), fx(mo)) * 180 / Math.PI / 90) * 90) % 360 + 360) % 360;
+    const md = find(b, trak.s, trak.e, ['mdia', 'mdhd']), mv = b[md.s], timescale = u32(b, md.s + (mv === 1 ? 20 : 12));
+    const st = find(b, trak.s, trak.e, ['mdia', 'minf', 'stbl']); const box = (t) => kids(b, st.s, st.e).find((x) => x.t === t);
+    // descrição do codec
+    const sd = box('stsd'), en = sd.s + 8, entT = typ(b, en + 4), entE = en + u32(b, en), W = (b[en + 32] << 8) | b[en + 33], H = (b[en + 34] << 8) | b[en + 35];
+    const cfg = kids(b, en + 8 + 78, entE); const hex = (v) => v.toString(16).padStart(2, '0');
+    let codec = null, description = null;
+    const avcC = cfg.find((x) => x.t === 'avcC'), hvcC = cfg.find((x) => x.t === 'hvcC'), vpcC = cfg.find((x) => x.t === 'vpcC'), av1C = cfg.find((x) => x.t === 'av1C');
+    if (avcC) { codec = `avc1.${hex(b[avcC.s + 1])}${hex(b[avcC.s + 2])}${hex(b[avcC.s + 3])}`; description = b.slice(avcC.s, avcC.e); }
+    else if (hvcC) {
+      const p = b[hvcC.s + 1], space = p >> 6, tier = (p >> 5) & 1, idc = p & 31; let cf = u32(b, hvcC.s + 2), rev = 0; for (let i = 0; i < 32; i++) { rev = (rev << 1) | (cf & 1); cf >>>= 1; }
+      const cons = []; for (let i = 0; i < 6; i++) cons.push(b[hvcC.s + 6 + i]); while (cons.length && !cons[cons.length - 1]) cons.pop();
+      codec = `${entT === 'hev1' ? 'hev1' : 'hvc1'}.${space ? String.fromCharCode(64 + space) : ''}${idc}.${(rev >>> 0).toString(16)}.${tier ? 'H' : 'L'}${b[hvcC.s + 12]}${cons.map((c) => '.' + c.toString(16)).join('')}`;
+      description = b.slice(hvcC.s, hvcC.e);
+    } else if (vpcC) { const o = vpcC.s + 4; codec = `vp09.${String(b[o]).padStart(2, '0')}.${String(b[o + 1]).padStart(2, '0')}.${String(b[o + 2] >> 4).padStart(2, '0')}`; }
+    else if (av1C) { const p = b[av1C.s + 1], q = b[av1C.s + 2], bd = (q & 0x40) ? ((q & 0x20) ? 12 : 10) : 8; codec = `av01.${p >> 5}.${String(p & 31).padStart(2, '0')}${(q & 0x80) ? 'H' : 'M'}.${String(bd).padStart(2, '0')}`; description = b.slice(av1C.s, av1C.e); }
+    else throw new Error(`codec de vídeo não suportado (${entT})`);
+    // tabela de amostras
+    const n32 = (bx, o) => u32(b, bx.s + o);
+    const sz = box('stsz'), fixed = n32(sz, 4), N = n32(sz, 8), sizes = new Array(N);
+    for (let i = 0; i < N; i++) sizes[i] = fixed || n32(sz, 12 + i * 4);
+    const dts = new Array(N); { const bx = box('stts'), n = n32(bx, 4); let i = 0, t = 0; for (let k = 0; k < n; k++) { const c = n32(bx, 8 + k * 8), d = n32(bx, 12 + k * 8); for (let j = 0; j < c && i < N; j++) { dts[i++] = t; t += d; } } }
+    const cts = dts.slice(); { const bx = box('ctts'); if (bx) { const v = b[bx.s], n = n32(bx, 4); let i = 0; for (let k = 0; k < n; k++) { const c = n32(bx, 8 + k * 8); let o = n32(bx, 12 + k * 8); if (v === 1 && o > 0x7fffffff) o -= 4294967296; for (let j = 0; j < c && i < N; j++) cts[i++] += o; } } }
+    const key = new Array(N).fill(!box('stss')); { const bx = box('stss'); if (bx) { const n = n32(bx, 4); for (let k = 0; k < n; k++) key[n32(bx, 8 + k * 4) - 1] = true; } }
+    const co = box('stco') || box('co64'), big = co.t === 'co64', nc = n32(co, 4), chunk = new Array(nc);
+    for (let k = 0; k < nc; k++) chunk[k] = big ? n32(co, 8 + k * 8) * 4294967296 + n32(co, 12 + k * 8) : n32(co, 8 + k * 4);
+    const off = new Array(N); { const bx = box('stsc'), n = n32(bx, 4); let i = 0; for (let k = 0; k < n; k++) { const first = n32(bx, 8 + k * 12) - 1, per = n32(bx, 12 + k * 12), last = k + 1 < n ? n32(bx, 8 + (k + 1) * 12) - 1 : nc; for (let c = first; c < last && i < N; c++) { let o = chunk[c]; for (let j = 0; j < per && i < N; j++) { off[i] = o; o += sizes[i]; i++; } } } }
+    const order = [...Array(N).keys()].sort((a, c) => cts[a] - cts[c]), t0 = cts[order[0]];
+    const samples = [...Array(N).keys()].map((i) => ({ off: off[i], size: sizes[i], key: key[i], ts: Math.round((cts[i] - t0) * 1e6 / timescale), dur: i + 1 < N ? Math.round((dts[i + 1] - dts[i]) * 1e6 / timescale) : 0 }));
+    const presIdx = new Array(N); order.forEach((d, k) => { presIdx[d] = k; });
+    return { codec, description, codedW: W, codedH: H, rotation: rot, timescale, samples, order, presIdx, times: order.map((d) => (cts[d] - t0) / timescale), fragmented: frag };
+  };
+
+  /* ---------- Trajetória (rastreamento manual) ----------
+     pts: [{t (s), x, y (pixels)}] em ordem de tempo; ppu = pixels por unidade (1 sem escala). Distância de cada passo =
+     √(Δx² + Δy²) ÷ ppu; velocidade = distância ÷ Δt, como no plugin Manual Tracking do ImageJ. */
+  MM.trackStats = (pts, ppu = 1) => {
+    const rows = []; let total = 0, vMax = 0;
+    pts.forEach((p, i) => {
+      if (!i) { rows.push({ ...p, d: null, v: null }); return; }
+      const q = pts[i - 1], d = Math.hypot(p.x - q.x, p.y - q.y) / ppu, dt = p.t - q.t, v = dt > 0 ? d / dt : null;
+      total += d; if (v != null && v > vMax) vMax = v; rows.push({ ...p, d, v });
+    });
+    const n = pts.length, dur = n > 1 ? pts[n - 1].t - pts[0].t : 0, net = n > 1 ? Math.hypot(pts[n - 1].x - pts[0].x, pts[n - 1].y - pts[0].y) / ppu : 0;
+    return { rows, total, net, duration: dur, vMean: dur > 0 ? total / dur : null, vNet: dur > 0 ? net / dur : null, vMax: n > 1 ? vMax : null, straightness: total > 0 ? net / total : null };
+  };
+
   MM.decodeTIFF = async (buf, maxPages = 20) => {
     const dv = new DataView(buf), le = dv.getUint16(0) === 0x4949;
     if (!le && dv.getUint16(0) !== 0x4d4d) throw new Error('não é TIFF');
@@ -906,6 +981,14 @@
   };
   // Perímetro da elipse (fórmula de Ramanujan, a mesma do ImageJ para seleções ovais).
   MM.ovalPerimeter = (w, h) => { const a = w / 2, b = h / 2; return Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))); };
+  // Máscara da elipse exatamente como o ImageJ (OvalRoi.getMask): caixa em pixels inteiros; pixel incluído quando o seu
+  // centro satisfaz (x − a)²/a² + (y − b)²/b² ≤ 1, com a = largura/2 e b = altura/2.
+  MM.ovalMask = (x, y, w, h) => {
+    const X = Math.floor(x), Y = Math.floor(y), Wd = Math.round(w), Ht = Math.round(h), m = MM.newMask(X, Y, Wd, Ht);
+    const a = Wd / 2, b = Ht / 2, a2 = a * a, b2 = b * b, ca = a - 0.5, cb = b - 0.5;
+    for (let j = 0; j < Ht; j++) for (let i = 0; i < Wd; i++) { const xx = i - ca, yy = j - cb; if (xx * xx / a2 + yy * yy / b2 <= 1) m.data[j * Wd + i] = 1; }
+    return m;
+  };
   MM.ovalPolygon = (x, y, w, h, n) => { n = n || Math.max(180, Math.ceil(Math.PI * (w + h) / 2)); /* ~1 vértice a cada 2 px de contorno */ const pts = []; for (let k = 0; k < n; k++) { const t = 2 * Math.PI * k / n; pts.push([x + w / 2 + w / 2 * Math.cos(t), y + h / 2 + h / 2 * Math.sin(t)]); } return pts; };
   MM.angle3 = (a, v, b) => { const a1 = Math.atan2(a[1] - v[1], a[0] - v[0]), a2 = Math.atan2(b[1] - v[1], b[0] - v[0]); let d = Math.abs(a1 - a2) * 180 / Math.PI; if (d > 180) d = 360 - d; return d; };
   // Comprimento "redondo" para a barra de escala: 1, 2 ou 5 × 10^k, perto do alvo.

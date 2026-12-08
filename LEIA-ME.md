@@ -1,4 +1,4 @@
-# MetricMod — versão 0.8.2
+# MetricMod — versão 0.9.0
 
 Abra **MetricMod.html** com dois cliques (Chrome ou Edge). Funciona sem internet e sem instalar nada.
 Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR.md).
@@ -67,6 +67,13 @@ Versão instalável publicada em **https://metricmod.github.io/** (veja PUBLICAR
 8. **Resultados em**: escolha µm, mm, cm, dm, m, km, polegada ou pé; tudo é convertido.
 9. **Exportar para Excel**, **Copiar tabela** ou **Salvar imagem marcada**. A planilha traz todas as fotos,
    uma linha por medição com Foto, Grupo e Escala, a lista de colônias com posição e área, e um resumo por grupo (n, média, desvio).
+
+**Vídeos** (botão no topo): abre uma janela própria para vídeos (MP4, WebM, MOV), pilhas TIFF e sequências de imagens.
+- Quadro a quadro (setas ← →, Shift para 10 quadros), com o horário real de cada quadro gravado no arquivo.
+- Escala (linha sobre um objeto conhecido) e tempo entre quadros (para pilhas e sequências sem tempo no arquivo).
+- Rastrear: clique no objeto em cada quadro; dá distância, deslocamento, velocidade média e máxima, com gráfico e planilha.
+- Intensidade ao longo do tempo: desenhe um retângulo ou elipse e meça a média em cada quadro (como o Plot Z-axis Profile do ImageJ).
+- Extrair quadros: o quadro atual ou o intervalo (a cada N quadros) viram fotos, onde todas as ferramentas funcionam; ou um ZIP de PNG.
 
 **Primeira vez?** "Usar fotos de exemplo" abre 5 fotos de treino (sementes com régua, placa, cicatrização 0 h e 24 h, gel),
 e um tutorial curto aparece no primeiro uso (dá para rever na aba Novidades do botão i).

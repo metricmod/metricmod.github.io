@@ -188,7 +188,8 @@
     }
     if (o.poly && o.method === 'oval' && o.box) { // elipse: perímetro de Ramanujan, como o ImageJ
       const key = o.poly; let pm = mCache.get(key);
-      if (!pm) { const perim = MM.ovalPerimeter(o.box[2], o.box[3]), f = MM.feret(MM.convexHull(o.poly)); pm = { ...m, perimeter: perim, feret: f.max, minFeret: f.min, maxLine: f.maxLine, minLine: f.minLine, circularity: Math.min(1, 4 * Math.PI * m.area / (perim * perim)) }; mCache.set(key, pm); }
+      // Feret da elipse como no ImageJ (OvalRoi.getFeretValues): o maior e o menor lado da caixa, nos eixos
+      if (!pm) { const [bx, by, bw, bh] = o.box, hi = bh > bw, cx = bx + bw / 2, cy = by + bh / 2, perim = MM.ovalPerimeter(bw, bh), f = hi ? { max: bh, min: bw, maxLine: [[cx, by + bh], [cx, by]], minLine: [[bx, cy], [bx + bw, cy]] } : { max: bw, min: bh, maxLine: [[bx, cy], [bx + bw, cy]], minLine: [[cx, by + bh], [cx, by]] }; pm = { ...m, perimeter: perim, feret: f.max, minFeret: f.min, maxLine: f.maxLine, minLine: f.minLine, circularity: Math.min(1, 4 * Math.PI * m.area / (perim * perim)) }; mCache.set(key, pm); }
       return pm;
     }
     if (o.poly) { // traçado à mão/polígono ainda não editado: perímetro e Feret pelo traçado (como o ImageJ)
@@ -704,7 +705,7 @@
       case 'adjInv': S.adj.inv = !S.adj.inv; S.disp = null; if (S.adj.use) resetAna(); renderGuide(); render(); break;
       case 'adjCh': S.adj.ch = v; S.disp = null; if (S.adj.use) resetAna(); renderGuide(); render(); break;
       case 'adjReset': S.adj = { b: 0, c: 0, inv: false, ch: 'all', auto: null, use: false }; S.disp = null; resetAna(); renderGuide(); render(); break;
-      case 'covRoi': S.covRoi = v; S.covPoly = null; if (v === 'whole') updateCoverage(true); else { S.preview = null; S.covResult = null; renderGuide(); render(); } break;
+      case 'covRoi': S.covRoi = v; S.covPoly = null; S.covBox = null; if (v === 'whole') updateCoverage(true); else { S.preview = null; S.covResult = null; renderGuide(); render(); } break;
       case 'covMode': S.covMode = v; S.covBase = null; updateCoverage(true); break;
       case 'covOk': coverageCommit(); break;
       case 'covAll': runBatch('coverage'); break;
@@ -845,7 +846,7 @@
   function updateCoverage(final) {
     if (!S.img) return;
     if (S.covRoi !== 'whole' && !S.covPoly) { S.preview = null; S.covResult = null; renderGuide(); render(); return; }
-    const B = covBase(), W = S.W, H = S.H, roi = S.covRoi === 'whole' ? null : MM.rasterPolygon(S.covPoly, W, H);
+    const B = covBase(), W = S.W, H = S.H, roi = covRoiMask();
     // limiar de Otsu calculado só dentro da área analisada (como o ImageJ com uma seleção); a sensibilidade o desloca
     const otsu = roi ? MM.coverageThreshold(B.img, B.mode, roi, W) : B.otsu, t = Math.max(1, Math.min(254, Math.round(otsu * (2 - S.covSens / 50))));
     if (!S.preview || S.preview.width !== W) { S.preview = document.createElement('canvas'); S.preview.width = W; S.preview.height = H; S.previewData = S.preview.getContext('2d').createImageData(W, H); }
@@ -860,7 +861,7 @@
   }
   function coverageCommit() {
     const R = S.covResult; if (!R) return;
-    const B = covBase(), W = S.W, H = S.H, roi = S.covRoi === 'whole' ? null : MM.rasterPolygon(S.covPoly, W, H);
+    const B = covBase(), W = S.W, H = S.H, roi = covRoiMask();
     let m = MM.newMask(0, 0, W, H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (B.img[i] > R.t && (!roi || (x >= roi.x && y >= roi.y && x < roi.x + roi.w && y < roi.y + roi.h && roi.data[(y - roi.y) * roi.w + x - roi.x]))) m.data[i] = 1; }
     m = MM.cropMask(m);
@@ -875,7 +876,7 @@
     const n = S.photos.length, back = S.cur, label = { detect: 'Medindo', colony: 'Contando', perspAll: 'Corrigindo', coverage: 'Medindo cobertura', gap: 'Procurando a fenda' }[kind];
     if (kind === 'perspAll' && !confirm('Isso endireita todas as outras fotos com os mesmos 4 cantos (vale para câmera fixa, na mesma posição). As medições dessas fotos serão apagadas. Continuar?')) return;
     if (kind !== 'perspAll' && !confirm(`Isso ${{ detect: 'mede os objetos', colony: 'conta as colônias', coverage: 'mede a cobertura', gap: 'procura a fenda' }[kind]} em todas as ${n} fotos com os ajustes atuais e acrescenta as medições a cada uma. Continuar?`)) return;
-    const covTpl = { roi: S.covRoi, poly: S.covPoly, mode: S.covMode, sens: S.covSens };
+    const covTpl = { roi: S.covRoi, poly: S.covPoly, box: S.covBox, mode: S.covMode, sens: S.covSens };
     // parâmetros fixados a partir da foto atual
     const minPhys = S.scale ? S.minArea * k() * k() : null, sens = S.sens;
     const col = selObj(), colTpl = kind === 'colony' && col && col.kind === 'colony' ? { models: col.models.slice(), params: { ...col.params }, plate: !!col.roi } : null;
@@ -899,7 +900,7 @@
         if (masks.length) { pushUndo(); for (const m of masks) addObj({ kind: 'area', method: 'detect', mask: m, poly: null }); }
         found += masks.length; done++;
       } else if (kind === 'coverage') {
-        Object.assign(S, { covRoi: covTpl.roi, covPoly: covTpl.poly, covMode: covTpl.mode, covSens: covTpl.sens, covBase: null });
+        Object.assign(S, { covRoi: covTpl.roi, covPoly: covTpl.poly, covBox: covTpl.box, covMode: covTpl.mode, covSens: covTpl.sens, covBase: null });
         if (covTpl.roi !== 'whole' && !covTpl.poly) { skipped++; stash(); continue; }
         updateCoverage(false); if (S.covResult) { coverageCommit(); found++; done++; }
       } else if (kind === 'gap') {
@@ -922,9 +923,13 @@
   }
 
   /* ---------- criação de medições ---------- */
-  function finishArea(pts, method, box) {
+  // área analisada na cobertura: elipse pela regra do ImageJ; retângulo e à mão pela regra de pixels do polígono
+  const covRoiMask = () => S.covRoi === 'whole' ? null : S.covRoi === 'oval' && S.covBox ? clipMask(MM.ovalMask(...S.covBox)) : MM.rasterPolygon(S.covPoly, S.W, S.H);
+  // recorta uma máscara aos limites da foto
+  const clipMask = (m) => { const o = MM.newMask(0, 0, S.W, S.H); for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) { const x = i + m.x, y = j + m.y; if (m.data[j * m.w + i] && x >= 0 && y >= 0 && x < S.W && y < S.H) o.data[y * S.W + x] = 1; } return MM.cropMask(o); };
+  function finishArea(pts, method, box, ovalM) {
     if (pts.length < 3) return;
-    const mask = MM.cropMask(MM.rasterPolygon(pts, S.W, S.H));
+    const mask = ovalM ? clipMask(ovalM) : MM.cropMask(MM.rasterPolygon(pts, S.W, S.H));
     if (!MM.maskCount(mask)) { toast('A região ficou pequena demais. Tente de novo.'); return; }
     pushUndo(); const o = addObj({ kind: 'area', method, mask, poly: pts.map((p) => p.slice()), box: box || null });
     S.sel = o.id; S.flow.last = `${objName(o)} medida: ${fmtArea(measureArea(o).area)}`; refreshAll();
@@ -1250,10 +1255,12 @@
     else if (d.type === 'split') { /* nada */ }
     else if (d.type === 'box') {
       const { a, b, oval } = f.temp; f.temp = null;
-      const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
-      if (w * S.view.z < 4 || h * S.view.z < 4) { toast('Arraste de um canto ao outro.'); render(); return; }
+      // cantos em pixels inteiros, como ao desenhar no ImageJ (retângulo e elipse dão exatamente os mesmos pixels)
+      const x0 = Math.round(Math.min(a[0], b[0])), y0 = Math.round(Math.min(a[1], b[1])), w = Math.round(Math.max(a[0], b[0])) - x0, h = Math.round(Math.max(a[1], b[1])) - y0;
+      if (w * S.view.z < 4 || h * S.view.z < 4 || w < 1 || h < 1) { toast('Arraste de um canto ao outro.'); render(); return; }
       const poly = oval ? MM.ovalPolygon(x0, y0, w, h) : [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
-      if (d.for === 'area') finishArea(poly, oval ? 'oval' : 'rect', [x0, y0, w, h]);
+      if (oval) S.covBox = [x0, y0, w, h]; else S.covBox = null;
+      if (d.for === 'area') finishArea(poly, oval ? 'oval' : 'rect', [x0, y0, w, h], oval ? MM.cropMask(MM.ovalMask(x0, y0, w, h)) : null);
       else if (d.for === 'crop') { f.cropBox = [x0, y0, w, h]; renderGuide(); render(); }
       else if (d.for === 'coverage') { S.covPoly = poly; updateCoverage(true); }
       else if (d.for === 'bands') { pushUndo(); const o = addObj({ kind: 'bands', rects: [[x0, y0, w, h]], dark: S.bandDark }); S.sel = o.id; refreshAll(); }
@@ -1949,6 +1956,16 @@
   // abrir arquivos pelo sistema ("Abrir com > MetricMod") quando instalado no computador
   if ('launchQueue' in window) window.launchQueue.setConsumer(async (lp) => { if (lp.files && lp.files.length) addFiles(await Promise.all(lp.files.map((h) => h.getFile()))); });
 
-  window.MetricMod = { S, loadFile, setTool, action }; // para testes
+  // Quadros vindos da janela de Vídeos: cada quadro vira uma foto (com a escala do vídeo, se houver)
+  function addCanvases(items) {
+    if (!items || !items.length) return;
+    const start = S.photos.length;
+    for (const it of items) S.photos.push(newPhoto(it.name, null, it.canvas, it.scale ? { ppu: it.scale.ppu, unit: it.scale.unit, source: 'vídeo' } : null));
+    openPhoto(start); scheduleSave(true);
+    toast(items.length > 1 ? `${items.length} quadros abertos como fotos. Use as ferramentas normalmente; as ações "em todas as fotos" valem para todos os quadros.` : 'Quadro aberto como foto.');
+  }
+  $('btnVideo').onclick = () => { if (window.MM_VIDEO) MM_VIDEO.open(); else toast('A função de vídeos não está disponível nesta cópia.'); };
+  window.MM_VERSION = '__VERSION__';
+  window.MetricMod = { S, loadFile, setTool, action, addCanvases, toast }; // para testes e para a janela de vídeos
   refreshAll();
 })();

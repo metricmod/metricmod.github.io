@@ -289,3 +289,51 @@ td .del:hover { color: var(--danger); }
 #tourBox .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
 #tourStep { flex: 1; font-size: 12px; color: var(--soft); }
 .tourHi { position: relative; z-index: 49; outline: 3px solid var(--scale) !important; outline-offset: 3px; border-radius: 10px; }
+
+/* ---------- Janela de Vídeos ---------- */
+.vidBtn span { margin-left: 4px; }
+#vidWin { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
+#vidWin[hidden] { display: none; }
+.vHead { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.vHead strong { font-size: 16px; margin-right: 6px; }
+.vName { color: var(--soft); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.vBody { flex: 1; display: grid; grid-template-columns: 290px 1fr 380px; min-height: 0; }
+.vSide, .vRes { overflow: auto; padding: 10px; border-right: 1px solid var(--line); }
+.vRes { border-right: 0; border-left: 1px solid var(--line); }
+.vMain { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.vStage { flex: 1; position: relative; min-height: 0; touch-action: none; }
+.vStage canvas { position: absolute; inset: 0; }
+.vEmpty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--soft); padding: 20px; pointer-events: none; }
+.vEmpty[hidden] { display: none; }
+.vTime { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.vTime input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+.vPos { font-family: var(--num); color: var(--soft); font-size: 13px; min-width: 260px; }
+.vCard { background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.vCard h4 { margin: 0 0 6px; font-size: 13px; }
+.vCard p { margin: 0 0 8px; font-size: 13px; color: var(--soft); line-height: 1.4; }
+.vRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; font-size: 13px; }
+.vRow input[type=number] { width: 90px; } .vSmall { width: 56px !important; }
+.vTools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.vTool { padding: 7px 4px; border-radius: 6px; border: 1px solid var(--line-2); background: transparent; color: var(--text); cursor: pointer; font-size: 13px; }
+.vTool.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.vWarn { color: var(--scale); } .vNote { font-size: 12px !important; }
+.vTabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.vTabs button { flex: 1; padding: 7px; border: 1px solid var(--line-2); background: transparent; color: var(--text); border-radius: 6px; cursor: pointer; }
+.vTabs button.on { background: var(--accent-soft); border-color: var(--accent); }
+.vTbl { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--num); margin: 6px 0; }
+.vTbl th, .vTbl td { padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: right; }
+.vTbl th:first-child, .vTbl td:first-child { text-align: left; }
+.vChart { width: 100%; height: 170px; display: block; margin: 6px 0; border-radius: 6px; }
+.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; }
+body.vOpen { overflow: hidden; }
+@media (max-width: 820px) {
+  .vidBtn span { display: none; }
+  .vBody { display: flex; flex-direction: column; overflow: auto; }
+  .vMain { order: 1; height: 62vh; flex: none; }
+  .vSide { order: 2; border: 0; } .vRes { order: 3; border: 0; }
+  .vPos { min-width: 0; width: 100%; } .vName { display: none; }
+}
+
+.vScroll { overflow-x: auto; }
+.vTime .vPos { min-width: 200px; }
+@media (max-width: 820px) { .vLong { display: none; } .vSide, .vRes { flex: none; overflow: visible; } .vHead { flex-wrap: wrap; } }

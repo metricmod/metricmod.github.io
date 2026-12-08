@@ -17,6 +17,7 @@ executado sem interface por `RunMacro` (`ij.IJ.runMacroFile`). Qualquer ImageJ 1
 | `ij-maolivre.ijm` | `ij_maolivre.csv` (seleção e linha à mão livre; pontos em `maolivre.json`, `linhalivre.json`) | `test-maolivre.js` |
 | `ij-cobertura.ijm` | `ij_cobertura.csv`, `ij_cobertura_roi.csv` (Otsu escuro/claro, foto inteira e elipse) | `test-cobertura.js` |
 | `ij-png.ijm` | `png/ij-*` (PNG com transparência, paleta, 16 bits, entrelaçado lidos pelo ImageJ) | `test-png16.mjs`, `e2e-png.py` |
+| `ij-video.ijm` | `video/pilha.tif`, `video/ij_zprofile.csv` (Plot Z-axis Profile; os quadros vêm de `video/fr/`, gerados como em `video/truth.json`) | `e2e-video.py` |
 | `ij-tiff.ijm` | `rel/tif-*` (TIFF de 1, 16 e 32 bits e paleta lidos pelo ImageJ) | `test-tiff-ij.mjs` |
 | `rel/col.ijm` | `rel/col_ij.csv` (contagem com Analyze Particles) | relatório, Tabela 8 |
 
@@ -40,3 +41,6 @@ Imagens sintéticas, geradas por computador, com o valor real registrado no mome
 ## Testes de interface
 Os arquivos `e2e*.py` e `smoke.py` usam Playwright (Python) com Google Chrome sobre `dist/MetricMod.html`;
 os caminhos absolutos no início de cada arquivo devem ser ajustados à sua máquina.
+
+## Vídeos
+`video/test-mp4.js` compara a leitura do MP4 com o ffprobe (quadros, horários, quadros-chave, rotação). `e2e-video.py` confere no Chrome o quadro certo, a taxa variável, a rotação, o rastreamento (velocidade real 83,853 px/s), a intensidade × ImageJ e a extração.
