@@ -47,6 +47,14 @@ async def main():
     img=await pg.evaluate("async()=>{const c=await MM_VIDEO.state.src.frame(0);return {w:c.width,h:c.height,d:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data)}}")
     a=np.array(img['d'],dtype=np.int16).reshape(img['h'],img['w'],4)[...,:3]; o=np.array(Image.open(D+'fr/000.png').convert('RGB').rotate(90,expand=True),dtype=np.int16)
     print('rotação:', img['w'],'×',img['h'], 'diferença média para o original girado', float(np.abs(a-o).mean()).__round__(2), '| sem girar seria', 'outro tamanho')
+    # MP4 fragmentado (gravadores de tela): mesmos quadros que o ffmpeg extrai
+    await pg.set_input_files('#vFile', D+'frag.mp4'); await pg.wait_for_timeout(2000)
+    nf=await pg.evaluate("()=>MM_VIDEO.state.src.n"); difs=[]
+    for k in [0,17,59,31]:
+      subprocess.run(['ffmpeg','-v','error','-y','-i',D+'frag.mp4','-vf',f'select=eq(n\\,{k})','-fps_mode','passthrough','-frames:v','1','/tmp/fg.png'])
+      img=await pg.evaluate("async(k)=>{const c=await MM_VIDEO.state.src.frame(k);return {w:c.width,h:c.height,d:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data)}}",k)
+      a=np.array(img['d'],dtype=np.int16).reshape(img['h'],img['w'],4)[...,:3]; difs.append(round(float(np.abs(a-np.array(Image.open('/tmp/fg.png').convert('RGB'),dtype=np.int16)).mean()),2))
+    print('MP4 fragmentado: quadros', nf, '| diferença média para o ffmpeg nos quadros 0, 17, 59, 31:', difs)
     # pilha TIFF × ImageJ
     await pg.set_input_files('#vFile', D+'pilha.tif'); await pg.wait_for_timeout(3000)
     print('TIFF:', await pg.evaluate("()=>{const s=MM_VIDEO.state.src;return {n:s.n,fromFile:s.timeFromFile,t3:s.times[3]}}"))

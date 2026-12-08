@@ -781,13 +781,13 @@
     const u32 = (b, o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
     const typ = (b, o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
     // caixas de nível superior: acha o moov sem ler o arquivo inteiro
-    let pos = 0, moov = null, frag = false;
+    let pos = 0, moov = null, frag = false; const moofs = [];
     while (pos + 8 <= size) {
       const h = await read(pos, 16); let len = u32(h, 0); const t = typ(h, 4); let hdr = 8;
       if (len === 1) { len = u32(h, 8) * 4294967296 + u32(h, 12); hdr = 16; } else if (len === 0) len = size - pos;
       if (len < 8) break;
       if (t === 'moov') moov = await read(pos + hdr, len - hdr);
-      if (t === 'moof') frag = true;
+      if (t === 'moof') { frag = true; moofs.push([pos, len]); }
       pos += len;
     }
     if (!moov) throw new Error('arquivo MP4 sem índice (moov)');
@@ -821,14 +821,48 @@
     else throw new Error(`codec de vídeo não suportado (${entT})`);
     // tabela de amostras
     const n32 = (bx, o) => u32(b, bx.s + o);
-    const sz = box('stsz'), fixed = n32(sz, 4), N = n32(sz, 8), sizes = new Array(N);
+    const sz = box('stsz'), fixed = n32(sz, 4); let N = n32(sz, 8); const sizes = new Array(N);
     for (let i = 0; i < N; i++) sizes[i] = fixed || n32(sz, 12 + i * 4);
     const dts = new Array(N); { const bx = box('stts'), n = n32(bx, 4); let i = 0, t = 0; for (let k = 0; k < n; k++) { const c = n32(bx, 8 + k * 8), d = n32(bx, 12 + k * 8); for (let j = 0; j < c && i < N; j++) { dts[i++] = t; t += d; } } }
     const cts = dts.slice(); { const bx = box('ctts'); if (bx) { const v = b[bx.s], n = n32(bx, 4); let i = 0; for (let k = 0; k < n; k++) { const c = n32(bx, 8 + k * 8); let o = n32(bx, 12 + k * 8); if (v === 1 && o > 0x7fffffff) o -= 4294967296; for (let j = 0; j < c && i < N; j++) cts[i++] += o; } } }
     const key = new Array(N).fill(!box('stss')); { const bx = box('stss'); if (bx) { const n = n32(bx, 4); for (let k = 0; k < n; k++) key[n32(bx, 8 + k * 4) - 1] = true; } }
-    const co = box('stco') || box('co64'), big = co.t === 'co64', nc = n32(co, 4), chunk = new Array(nc);
+    const co = box('stco') || box('co64'), big = co.t === 'co64', nc = co ? n32(co, 4) : 0, chunk = new Array(nc);
     for (let k = 0; k < nc; k++) chunk[k] = big ? n32(co, 8 + k * 8) * 4294967296 + n32(co, 12 + k * 8) : n32(co, 8 + k * 4);
     const off = new Array(N); { const bx = box('stsc'), n = n32(bx, 4); let i = 0; for (let k = 0; k < n; k++) { const first = n32(bx, 8 + k * 12) - 1, per = n32(bx, 12 + k * 12), last = k + 1 < n ? n32(bx, 8 + (k + 1) * 12) - 1 : nc; for (let c = first; c < last && i < N; c++) { let o = chunk[c]; for (let j = 0; j < per && i < N; j++) { off[i] = o; o += sizes[i]; i++; } } } }
+    // MP4 fragmentado (gravadores de tela, alguns celulares): amostras nos pedaços moof/traf/trun
+    if (moofs.length) {
+      const tid = u32(b, tk.s + (tv === 1 ? 20 : 12));
+      let dDur = 0, dSize = 0, dFlags = 0; const tx = find(b, 0, b.length, ['mvex']);
+      if (tx) for (const k of kids(b, tx.s, tx.e).filter((x) => x.t === 'trex')) if (u32(b, k.s + 4) === tid) { dDur = u32(b, k.s + 12); dSize = u32(b, k.s + 16); dFlags = u32(b, k.s + 20); }
+      let t = N ? dts[N - 1] + (N > 1 ? dts[N - 1] - dts[N - 2] : 0) : 0;
+      for (const [mp, ml] of moofs) {
+        const m = await read(mp, ml);
+        let dataEnd = mp;
+        for (const tf of kids(m, 8, m.length).filter((x) => x.t === 'traf')) {
+          const tfhd = kids(m, tf.s, tf.e).find((x) => x.t === 'tfhd'); if (!tfhd) continue;
+          const fl = u32(m, tfhd.s) & 0xffffff; if (u32(m, tfhd.s + 4) !== tid) continue;
+          let o = tfhd.s + 8, base = fl & 0x20000 ? mp : dataEnd, fDur = dDur, fSize = dSize, fFlags = dFlags;
+          if (fl & 0x1) { base = u32(m, o) * 4294967296 + u32(m, o + 4); o += 8; } if (fl & 0x2) o += 4;
+          if (fl & 0x8) { fDur = u32(m, o); o += 4; } if (fl & 0x10) { fSize = u32(m, o); o += 4; } if (fl & 0x20) { fFlags = u32(m, o); o += 4; }
+          const tfdt = kids(m, tf.s, tf.e).find((x) => x.t === 'tfdt'); if (tfdt) t = m[tfdt.s] === 1 ? u32(m, tfdt.s + 4) * 4294967296 + u32(m, tfdt.s + 8) : u32(m, tfdt.s + 4);
+          for (const tr of kids(m, tf.s, tf.e).filter((x) => x.t === 'trun')) {
+            const v = m[tr.s], f2 = u32(m, tr.s) & 0xffffff, cnt = u32(m, tr.s + 4); let q = tr.s + 8, dp = base;
+            if (f2 & 0x1) { let d = u32(m, q); if (d > 0x7fffffff) d -= 4294967296; dp = base + d; q += 4; }
+            let first = null; if (f2 & 0x4) { first = u32(m, q); q += 4; }
+            for (let i = 0; i < cnt; i++) {
+              let du = fDur, sz2 = fSize, sf = i === 0 && first != null ? first : fFlags, co2 = 0;
+              if (f2 & 0x100) { du = u32(m, q); q += 4; } if (f2 & 0x200) { sz2 = u32(m, q); q += 4; } if (f2 & 0x400) { sf = u32(m, q); q += 4; }
+              if (f2 & 0x800) { co2 = u32(m, q); if (v === 1 && co2 > 0x7fffffff) co2 -= 4294967296; q += 4; }
+              dts.push(t); cts.push(t + co2); sizes.push(sz2); off.push(dp); key.push(!(sf & 0x10000) || ((sf >> 24) & 3) === 2);
+              dp += sz2; t += du;
+            }
+            dataEnd = dp;
+          }
+        }
+      }
+      N = dts.length;
+    }
+    if (!N) throw new Error('o vídeo não tem quadros');
     const order = [...Array(N).keys()].sort((a, c) => cts[a] - cts[c]), t0 = cts[order[0]];
     const samples = [...Array(N).keys()].map((i) => ({ off: off[i], size: sizes[i], key: key[i], ts: Math.round((cts[i] - t0) * 1e6 / timescale), dur: i + 1 < N ? Math.round((dts[i + 1] - dts[i]) * 1e6 / timescale) : 0 }));
     const presIdx = new Array(N); order.forEach((d, k) => { presIdx[d] = k; });

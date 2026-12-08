@@ -1,7 +1,7 @@
 // Leitura de MP4 (MM.parseMP4): número de quadros, horários, quadros-chave e rotação × ffprobe.
 const MM=require('../../src/core.js'); const fs=require('fs'); const {execSync}=require('child_process');
 (async()=>{
-for (const f of ['cfr.mp4','vfr.mp4','rot.mp4','av1.mp4']) {
+for (const f of ['cfr.mp4','vfr.mp4','rot.mp4','av1.mp4','frag.mp4']) {
   const fd=fs.openSync(f,'r'), size=fs.fstatSync(fd).size;
   const read=async(p,l)=>{const b=Buffer.alloc(Math.min(l,size-p)); fs.readSync(fd,b,0,b.length,p); return new Uint8Array(b);};
   const r=await MM.parseMP4(read,size);

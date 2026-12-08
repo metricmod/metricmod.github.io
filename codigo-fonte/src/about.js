@@ -129,6 +129,7 @@
     ],
 
     changelog: [
+      ['0.9.1', 'Vídeos: leitura de MP4 fragmentado (gravações de tela, como as do OBS e do Windows, e de alguns celulares). Conferido quadro a quadro com o ffprobe numa gravação real de 4.850 quadros.'],
       ['0.9.0', 'Janela de Vídeos: MP4, WebM, pilhas TIFF e sequências de imagens quadro a quadro, com o horário do arquivo; rastreamento manual com distância e velocidade; intensidade ao longo do tempo; extrair quadros (para as fotos ou em ZIP). Elipse e retângulo com cantos em pixels inteiros e Feret da elipse como no ImageJ.'],
       ['0.8.2', 'Aviso de download da IA só aparece quando o modelo está sendo baixado.'],
       ['0.8.1', 'Remover fundo (IA) passa a usar a detecção do MetricMod com o refinamento do SlimSAM, que cabe na memória de computadores e celulares.'],

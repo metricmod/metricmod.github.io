@@ -1,9 +1,9 @@
 {
  "app": "MetricMod",
  "tipo": "protocolo",
- "versao": "0.7.1",
+ "versao": "0.8.2",
  "protocolo": {
-  "id": "pmwtbjtnc",
+  "id": "pmxf7o9iw",
   "nome": "Feijão do laboratório",
   "descricao": "",
   "ferramenta": "detect",
@@ -11,8 +11,8 @@
    "Foto a 30 cm",
    "Régua ao lado"
   ],
-  "versao": "0.7.1",
-  "criado": "2026-11-23T13:46:04.633Z",
+  "versao": "0.8.2",
+  "criado": "2026-12-08T21:28:29.240Z",
   "config": {
    "sens": 50,
    "split": true,
