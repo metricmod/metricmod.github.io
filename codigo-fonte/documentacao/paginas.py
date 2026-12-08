@@ -18,4 +18,6 @@ for i in range(n-1,first,-1):
     if re.search(r'^\s*REFERÊNCIAS\s*$',pages[i],re.M): out['REF']=i; break
 for i in range(first,n):
     if 'APÊNDICE A –' in pages[i] and i>out.get('REF',0): out['APA']=i; break
+for i in range(first,n):
+    if 'APÊNDICE B –' in pages[i] and i>out.get('APA',0): out['APB']=i; break
 json.dump(out,open('paginas.json','w')); print(out, n)

@@ -14,4 +14,8 @@ Funciona sem internet depois de aberto uma vez. As fotos e medições ficam no a
 Os algoritmos de medição seguem os do ImageJ 1.54 (domínio público) e foram conferidos contra ele.
 Guia de uso: [LEIA-ME.md](LEIA-ME.md). Código: `codigo-fonte/` (`build.sh` gera o site).
 
+**Autor:** Fernando Wilson de Morais Dourado.
+
 **Licença:** MIT (arquivo [LICENSE](LICENSE)).
+
+**Uso de IA:** código, testes e documentação escritos com auxílio do assistente Claude (Anthropic), sob direção do autor; cada função de medição é conferida por teste automatizado contra o ImageJ ou contra valor real conhecido (pasta `codigo-fonte/testes`).

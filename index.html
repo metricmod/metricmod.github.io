@@ -354,7 +354,7 @@ body.vOpen { overflow: hidden; }
 </head>
 <body>
 <header id="top">
-  <div id="brand" title="MetricMod 0.9.1"><svg viewBox="0 0 24 24" fill="none" stroke="#35c2a6" stroke-width="2"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>MetricMod<button id="verBadge" title="Novidades desta versão">v0.9.1</button></div>
+  <div id="brand" title="MetricMod 0.9.2"><svg viewBox="0 0 24 24" fill="none" stroke="#35c2a6" stroke-width="2"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>MetricMod<button id="verBadge" title="Novidades desta versão">v0.9.2</button></div>
   <button class="tbtn" id="btnOpen" title="Abrir uma ou várias imagens (Ctrl+O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="lbl">Abrir imagens</span></button>
   <input type="file" id="file" accept="image/*,.tif,.tiff,.heic,.heif,.metricmod" multiple hidden>
   <input type="file" id="folder" webkitdirectory multiple hidden>
@@ -1875,14 +1875,18 @@ body.vOpen { overflow: hidden; }
     validationNote: 'Testes feitos com imagens geradas por computador, em que o valor real é conhecido, e com o ImageJ 1.54u compilado do código-fonte oficial. A validação com amostras reais de laboratório está em andamento e será publicada aqui.',
 
     credits: [
+      '<b>Autor:</b> Fernando Wilson de Morais Dourado. Código-fonte aberto sob a licença MIT (Copyright (c) 2026 Fernando Wilson de Morais Dourado). "Equipe MetricMod" é o nome do projeto.',
+      '<b>Uso de inteligência artificial na construção:</b> o código, os testes e a documentação foram escritos com auxílio do assistente de programação Claude (Anthropic), sob direção do autor, que definiu os requisitos, revisou e aprovou cada versão e responde pelo conteúdo. Nenhuma função de medição foi publicada sem teste automatizado contra o ImageJ ou contra um valor real conhecido; os testes estão publicados com o código. O assistente não é autor do programa.',
       'Os algoritmos de medição seguem as convenções do <b>ImageJ 1.54</b> (Wayne Rasband, National Institutes of Health, EUA), que é de domínio público, e foram conferidos contra ele. Alguns trechos do núcleo de cálculo (subtração de fundo por rolling ball, traçado de contorno e perímetro, regra de pixels de polígonos) são traduções para JavaScript do código-fonte do ImageJ 1.54u. O MetricMod não é afiliado ao NIH nem ao projeto ImageJ.',
       'Referência do ImageJ: Schneider, C. A.; Rasband, W. S.; Eliceiri, K. W. NIH Image to ImageJ: 25 years of image analysis. <i>Nature Methods</i>, v. 9, p. 671–675, 2012.',
       'Os demais métodos estão citados junto de cada ferramenta.',
-      'Código-fonte aberto sob a licença MIT: https://github.com/metricmod/metricmod.github.io',
-      'Recorte por IA: Transformers.js (Hugging Face, licença Apache 2.0) e modelo SlimSAM-77 (licença Apache 2.0), baixados sob demanda.',
+      'Código-fonte e testes: https://github.com/metricmod/metricmod.github.io',
+      'Recorte por IA (opcional): Transformers.js (Hugging Face, licença Apache 2.0), ONNX Runtime Web (Microsoft, licença MIT) e modelo SlimSAM-77 (licença Apache 2.0), baixados pelo seu navegador só quando você usa a função; rodam no aparelho e nenhuma imagem é enviada a servidores.',
+      'Fotos de exemplo, imagens de teste e ícones: criados para o projeto, sob a licença MIT. A lista completa de programas usados na construção e nos testes, com versões e licenças, está no relatório de validação.',
     ],
 
     changelog: [
+      ['0.9.2', 'Autoria (Fernando Wilson de Morais Dourado) nos créditos, na licença e nas formas de citar; declaração de uso de inteligência artificial na construção e lista de componentes de terceiros com licenças.'],
       ['0.9.1', 'Vídeos: leitura de MP4 fragmentado (gravações de tela, como as do OBS e do Windows, e de alguns celulares). Conferido quadro a quadro com o ffprobe numa gravação real de 4.850 quadros.'],
       ['0.9.0', 'Janela de Vídeos: MP4, WebM, pilhas TIFF e sequências de imagens quadro a quadro, com o horário do arquivo; rastreamento manual com distância e velocidade; intensidade ao longo do tempo; extrair quadros (para as fotos ou em ZIP). Elipse e retângulo com cantos em pixels inteiros e Feret da elipse como no ImageJ.'],
       ['0.8.2', 'Aviso de download da IA só aparece quando o modelo está sendo baixado.'],
@@ -2493,7 +2497,7 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = '0.9.1', AB = window.MM_ABOUT;
+  const APP_VERSION = '0.9.2', AB = window.MM_ABOUT;
   const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('canvasWrap'), guide = $('guide');
   const COLORS = ['#ff3d7f', '#00b3e6', '#ffb000', '#8f6bff', '#00c48c', '#ff6b2c', '#e040fb', '#4fc3f7'];
   const PREFIX = { area: 'A', length: 'C', lw: 'CL', count: 'N', colony: 'P', angle: 'AN', coverage: 'CB', bands: 'G', profile: 'PL' };
@@ -4360,8 +4364,8 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
   function citations() {
     const d = new Date(), ano = '2026', acesso = `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
     return {
-      abnt: `METRICMOD. <i>MetricMod</i>: medição de imagens científicas. Versão ${APP_VERSION}. [<i>S. l.</i>]: MetricMod, ${ano}. Programa de computador. Disponível em: ${AB.url}. Acesso em: ${acesso}.`,
-      apa: `MetricMod. (${ano}). <i>MetricMod: Medição de imagens científicas</i> (Versão ${APP_VERSION}) [Software]. ${AB.url}`,
+      abnt: `DOURADO, Fernando Wilson de Morais. <i>MetricMod</i>: medição de imagens científicas. Versão ${APP_VERSION}. [<i>S. l.</i>]: o autor, ${ano}. Programa de computador. Disponível em: ${AB.url}. Acesso em: ${acesso}.`,
+      apa: `Dourado, F. W. de M. (${ano}). <i>MetricMod: Medição de imagens científicas</i> (Versão ${APP_VERSION}) [Software]. ${AB.url}`,
       metodo: `As medições foram feitas no MetricMod, versão ${APP_VERSION} (${AB.url}). A escala espacial foi definida por um objeto de medida conhecida presente em cada foto. [Descreva aqui as medidas usadas, por exemplo: a área foliar foi obtida pela detecção automática do contorno; o comprimento e a largura, pelos diâmetros de Feret máximo e mínimo.]`,
     };
   }
@@ -4456,8 +4460,8 @@ window.MM_EXAMPLES = [{"name": "exemplo-1-sementes-e-folha.jpg", "data": "data:i
     toast(items.length > 1 ? `${items.length} quadros abertos como fotos. Use as ferramentas normalmente; as ações "em todas as fotos" valem para todos os quadros.` : 'Quadro aberto como foto.');
   }
   $('btnVideo').onclick = () => { if (window.MM_VIDEO) MM_VIDEO.open(); else toast('A função de vídeos não está disponível nesta cópia.'); };
-  window.MM_VERSION = '0.9.1';
-  window.MetricMod = { S, loadFile, setTool, action, addCanvases, toast }; // para testes e para a janela de vídeos
+  window.MM_VERSION = '0.9.2';
+  window.MetricMod = { S, measureArea, loadFile, setTool, action, addCanvases, toast }; // para testes e para a janela de vídeos
   refreshAll();
 })();
 </script>

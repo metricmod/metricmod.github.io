@@ -55,24 +55,24 @@ const TAB = (titulo, cols, widths, rows, fonte, align) => {
     new Paragraph({ children: rich(`Fonte: ${fonte}`, { size: 20 }), spacing: { line: 240, before: 80, after: 360 } }),
   ];
 };
-const FT = 'elaborada pela Equipe MetricMod (2026), com o ImageJ 1.54u compilado do código-fonte oficial.';
+const FT = 'elaborada pelo autor (2026), com o ImageJ 1.54u compilado do código-fonte oficial.';
 
 /* ======================= PRÉ-TEXTUAIS ======================= */
 const capa = [
-  C('EQUIPE METRICMOD', { b: true }),
+  C('FERNANDO WILSON DE MORAIS DOURADO', { b: true }),
   ...blank(9),
   C('VERIFICAÇÃO DA EQUIVALÊNCIA ENTRE OS MÉTODOS DE MEDIÇÃO DO METRICMOD E OS DO IMAGEJ', { b: true }),
   ...blank(1),
-  C('Relatório técnico de validação de software — versão 0.9.1'),
+  C('Relatório técnico de validação de software — versão 0.9.2'),
   ...blank(12),
   C('Brasil'), C('2026'),
 ];
 const rosto = [
-  C('EQUIPE METRICMOD', { b: true }),
+  C('FERNANDO WILSON DE MORAIS DOURADO', { b: true }),
   ...blank(9),
   C('VERIFICAÇÃO DA EQUIVALÊNCIA ENTRE OS MÉTODOS DE MEDIÇÃO DO METRICMOD E OS DO IMAGEJ', { b: true }),
   ...blank(1),
-  C('Relatório técnico de validação de software — versão 0.9.1'),
+  C('Relatório técnico de validação de software — versão 0.9.2'),
   ...blank(3),
   new Paragraph({ indent: { left: 4536 }, alignment: AlignmentType.JUSTIFIED, spacing: { line: 240 }, children: [run('Relatório técnico que documenta, para cada função de medição do MetricMod, o método empregado, sua correspondência com o ImageJ 1.54 ou com a literatura científica, e os resultados dos testes comparativos realizados.', { size: 20 })] }),
   ...blank(8),
@@ -91,22 +91,22 @@ const listaTab = () => [HN('Lista de tabelas'), ...tabs.map(([n, t]) => new Para
 const sumario = () => [HN('Sumário'), ...heads.map(([lv, n, t]) => new Paragraph({
   spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], indent: { left: 851, hanging: 851 },
   children: [run(`${n}`, { b: lv === 1 }), run(`\t${lv === 1 ? t.toUpperCase() : lv === 2 ? t.toUpperCase() : t}`, { b: lv !== 2 }), run(`\t${PAG[n] || '0'}`, { b: lv === 1 })],
- })), new Paragraph({ spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], children: [run('REFERÊNCIAS', { b: true }), run(`\t${PAG.REF || '0'}`, { b: true })] }), new Paragraph({ spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], children: [run('APÊNDICE A – TRECHOS DO CÓDIGO-FONTE DO IMAGEJ E DO METRICMOD', { b: true }), run(`\t${PAG.APA || '0'}`, { b: true })] })];
+ })), new Paragraph({ spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], children: [run('REFERÊNCIAS', { b: true }), run(`\t${PAG.REF || '0'}`, { b: true })] }), new Paragraph({ spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], children: [run('APÊNDICE A – TRECHOS DO CÓDIGO-FONTE DO IMAGEJ E DO METRICMOD', { b: true }), run(`\t${PAG.APA || '0'}`, { b: true })] }), new Paragraph({ spacing: { line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: W, leader: 'dot' }], children: [run('APÊNDICE B – AUTORIA, USO DE INTELIGÊNCIA ARTIFICIAL E LICENÇAS', { b: true }), run(`\t${PAG.APB || '0'}`, { b: true })] })];
 
 /* ======================= TEXTO ======================= */
 const T = [];
 T.push(H1('1', 'Introdução'));
 T.push(P('O ImageJ é um programa de processamento e análise de imagens científicas desenvolvido por Wayne Rasband nos *National Institutes of Health* (NIH) dos Estados Unidos e distribuído em domínio público. Em mais de duas décadas, tornou-se uma das ferramentas mais citadas em biologia, agronomia e ciência dos materiais (SCHNEIDER; RASBAND; ELICEIRI, 2012). Por isso, seus algoritmos funcionam, na prática, como referência para quem mede imagens.'));
-T.push(P('O MetricMod é um aplicativo de medição de imagens que roda no navegador, em computador ou celular, com fluxos guiados e protocolos já configurados para tarefas comuns de laboratório. Ele não é afiliado ao NIH nem ao projeto ImageJ. Seus cálculos foram escritos em JavaScript seguindo as convenções documentadas e o código-fonte aberto do ImageJ 1.54 — alguns trechos, como a subtração de fundo e o traçado de contorno, são traduções diretas desse código, que é de domínio público —, e as funções que o ImageJ não possui foram implementadas a partir de métodos publicados.'));
+T.push(P('O MetricMod é um aplicativo de medição de imagens que roda no navegador, em computador ou celular, com fluxos guiados e protocolos já configurados para tarefas comuns de laboratório. Ele foi desenvolvido por Fernando Wilson de Morais Dourado, com auxílio de um assistente de programação baseado em inteligência artificial (Claude, da Anthropic), conforme a declaração do Apêndice B, e não é afiliado ao NIH nem ao projeto ImageJ. Seus cálculos foram escritos em JavaScript seguindo as convenções documentadas e o código-fonte aberto do ImageJ 1.54 — alguns trechos, como a subtração de fundo e o traçado de contorno, são traduções diretas desse código, que é de domínio público —, e as funções que o ImageJ não possui foram implementadas a partir de métodos publicados.'));
 T.push(P('Um programa de medição usado em pesquisa precisa mostrar de onde vêm seus números. Este relatório responde a duas perguntas para cada função: qual método é usado e que evidência há de que ele produz o resultado esperado.'));
 T.push(H1('2', 'Objetivo'));
-T.push(P('Documentar os métodos de cálculo do MetricMod 0.9.1 e demonstrar, por testes comparativos reprodutíveis, que:'));
+T.push(P('Documentar os métodos de cálculo do MetricMod 0.9.2 e demonstrar, por testes comparativos reprodutíveis, que:'));
 T.push(bullet('as funções que existem no ImageJ produzem os mesmos resultados que ele nas mesmas imagens; e'));
 T.push(bullet('as funções que não existem no ImageJ seguem métodos publicados e medem corretamente valores reais conhecidos, comparando-as, quando possível, com o procedimento equivalente no ImageJ.'));
 
 T.push(H1('3', 'Materiais e métodos da verificação'));
 T.push(H2('3.1', 'Software de referência'));
-T.push(P('Foi usado o ImageJ 1.54u, compilado a partir do código-fonte oficial e executado sem interface gráfica por meio de macros (linguagem de macros do ImageJ). As macros desenham as formas de teste, executam os comandos de medição (*Measure*, *Analyze Particles*, *Set Measurements*, *setAutoThreshold*, *Watershed*, *Subtract Background*) e gravam os resultados em arquivo. O mesmo arquivo de imagem é então medido pelo núcleo de cálculo do MetricMod (arquivo core.js) e os números são comparados.'));
+T.push(P('Foi usado o ImageJ 1.54u, compilado a partir do código-fonte oficial e executado sem interface gráfica por meio de macros (linguagem de macros do ImageJ). As macros desenham as formas de teste, executam os comandos de medição (*Measure*, *Analyze Particles*, *Set Measurements*, *setAutoThreshold*, *Watershed*, *Subtract Background*) e gravam os resultados em arquivo. O mesmo arquivo de imagem é então medido pelo núcleo de cálculo do MetricMod (arquivo core.js) e os números são comparados. A autoria, a declaração de uso de inteligência artificial e a lista de todos os programas usados, com versões e licenças, estão no Apêndice B.'));
 T.push(H2('3.2', 'Imagens de teste'));
 T.push(P('Foram usadas imagens sintéticas, geradas por computador, porque nelas o valor real é conhecido de antemão: a área de uma elipse desenhada, o número de colônias colocadas numa placa, a largura de uma fenda, a proporção de tinta em cada banda de um gel. As imagens incluem situações difíceis de propósito: desfoque, iluminação irregular, objetos encostados, objetos com parte da cor do fundo e fotos tiradas em ângulo. Para as comparações de cor e intensidade foram usados arquivos PNG (sem perda), para que a compressão JPG não introduzisse diferenças.'));
 T.push(H2('3.3', 'Critérios de comparação'));
@@ -139,7 +139,7 @@ T.push(...TAB('Correspondência entre as funções do MetricMod e o ImageJ',
     ['Fenda de cicatrização', 'Plugin externo (Wound_healing_size_tool)', 'Baseado na literatura'],
     ['Vídeos: leitura dos quadros e horários', 'File › Import › Movie (FFMPEG), plugin externo', 'Baseado na literatura (norma ISO)'],
     ['Vídeos: rastreamento manual', 'Plugins externos (Manual Tracking, MTrackJ)', 'Baseado na literatura'],
-  ], 'elaborada pela Equipe MetricMod (2026).'));
+  ], 'elaborada pelo autor (2026).'));
 
 T.push(H1('4', 'Funções com o mesmo método do ImageJ'));
 T.push(H2('4.1', 'Medidas geométricas'));
@@ -220,7 +220,7 @@ T.push(...TAB('Funções sem comando nativo no ImageJ: base científica e compar
     ['Fenda de cicatrização', 'Desvio padrão local + Otsu', 'Wound_healing_size_tool (SUAREZ-ARNEDO et al., 2020); TScratch (GEBÄCK et al., 2009)', 'A fenda é a região de baixa variância entre camadas de células'],
     ['Área por clique', 'Força de borda (Sobel) e watershed com marcadores (BEUCHER; MEYER, 1993)', 'Wand Tool do ImageJ', 'Crescimento de região a partir de um clique'],
     ['Contorno magnético', 'Caminho de menor custo (MORTENSEN; BARRETT, 1995)', 'Intelligent scissors / livewire', 'Contorno que segue a borda mais forte'],
-  ], 'elaborada pela Equipe MetricMod (2026), a partir das referências citadas.'));
+  ], 'elaborada pelo autor (2026), a partir das referências citadas.'));
 T.push(H2('6.1', 'Contagem de colônias'));
 T.push(P('O usuário clica em três colônias de exemplo. De cada uma, o MetricMod aprende a cor média e a variação de cor no espaço CIELAB, a cor do fundo num anel de 3 a 8 pixels em volta, a área e a circularidade. Um pixel é marcado como colônia quando está dentro da tolerância de cor de algum exemplo e mais próximo da cor da colônia do que da cor do fundo. As regiões são filtradas por tamanho e forma, e regiões grandes e irregulares são contadas como colônias unidas, pela área dividida pela área típica. A ideia de segmentar, filtrar por tamanho e forma e tratar colônias unidas é a mesma do OpenCFU (GEISSMANN, 2013), cujo artigo compara o programa com uma macro do ImageJ e com contagem manual.'));
 T.push(P('Para comparação, o procedimento usual de contagem no ImageJ (conversão para 8 bits, limiar de Otsu, *Analyze Particles* com área mínima de 30 pixels e circularidade de 0,5 a 1, dentro da placa demarcada à mão) foi aplicado às mesmas imagens, com e sem *Watershed* (Tabela 8). A placa tem 60 colônias do tipo-alvo, incluindo três pares encostados, e 15 colônias de outro tipo que não devem ser contadas.'));
@@ -241,7 +241,7 @@ T.push(...TAB('Fenda de cicatrização: valor real × MetricMod',
     ['Fenda 1 (900 × 600 px)', '72 167', '70 177', '−2,8%'],
     ['Fenda 2 (900 × 600 px)', '54 000', '53 772', '−0,4%'],
     ['Fechamento, largura de 220 para 110 px', '≈ 50%', '50,2%', '—'],
-  ], 'elaborada pela Equipe MetricMod (2026).'));
+  ], 'elaborada pelo autor (2026).'));
 T.push(P('O plugin *Wound_healing_size_tool* não foi executado nas mesmas imagens porque não faz parte da distribuição do ImageJ; a comparação direta com ele está prevista para a etapa de validação com imagens de laboratório.'));
 T.push(H2('6.5', 'Área por clique e contorno magnético'));
 T.push(P('Na área por clique, a força de borda é calculada pelo operador de Sobel e a região cresce a partir do ponto clicado; a borda final é posicionada por watershed com marcadores (BEUCHER; MEYER, 1993). O contorno magnético liga pontos clicados pelo caminho de menor custo sobre a força de borda (MORTENSEN; BARRETT, 1995). Ambos geram um contorno que é medido como área desenhada, com a mesma regra de pixels do ImageJ (seção 4.1). A Tabela 10 mostra os testes.'));
@@ -252,7 +252,7 @@ T.push(...TAB('Contorno por clique e magnético: valor real × MetricMod',
     ['Objeto com metade da cor do fundo, por clique', '122 485 px', '121 074 px', '−1,2%'],
     ['Mesmo objeto com limiar por cor', '122 485 px', '—', '−17,9%'],
     ['Contorno magnético (feijão)', '16 415 px', '16 622 px', '+1,3%'],
-  ], 'elaborada pela Equipe MetricMod (2026).'));
+  ], 'elaborada pelo autor (2026).'));
 
 T.push(H2('6.6', 'Recorte por inteligência artificial (opcional)'));
 T.push(P('A ferramenta **IA: clique inteligente** usa o SlimSAM (CHEN et al., 2023), versão compactada do Segment Anything (KIRILLOV et al., 2023), executado no próprio navegador pela biblioteca Transformers.js: a partir dos pontos clicados (objeto e fundo), o modelo devolve a máscara do objeto. **Remover fundo (IA)** acha os objetos pela detecção clássica (seção 4.3) e refina o contorno de cada um com o mesmo modelo; se a IA devolver uma região mais de três vezes maior ou menor que a detectada, mantém-se o contorno da detecção. A IA produz apenas a máscara: área, perímetro, Feret e intensidade são medidos com as regras do ImageJ (seção 4). Um segundo modelo, o BiRefNet lite, foi testado para separar o fundo, mas excedeu a memória do navegador ao processar a imagem e não foi incluído.'));
@@ -263,7 +263,7 @@ T.push(...TAB('Recorte por IA (SlimSAM) × clique no objeto, foto de exemplo de 
     ['2 (folha)', '65 132', '64 852', '−0,43%', '0,994'],
     ['3', '12 176', '12 059', '−0,96%', '0,987'],
     ['4', '7 875', '7 820', '−0,70%', '0,980'],
-  ], 'elaborada pela Equipe MetricMod (2026), no Google Chrome com WebGPU.'));
+  ], 'elaborada pelo autor (2026), no Google Chrome com WebGPU.'));
 T.push(P('A IA concordou com o método validado com sobreposição de 0,980 a 0,994 e área até 1,3% menor. Como o resultado de um modelo treinado pode variar com o tipo de foto, a ferramenta é opcional, o contorno deve ser conferido e pode ser corrigido com cliques de objeto e de fundo ou com Ajustar contorno.'));
 
 T.push(H1('7', 'Funções de vídeo'));
@@ -281,7 +281,7 @@ T.push(...TAB('Leitura de vídeo: MetricMod × FFmpeg',
     ['Quadros, posição, tamanho, quadros-chave e horários × ffprobe', 'MP4 fragmentado, 60 quadros', '60 de 60; diferença máxima 4 × 10⁻¹⁶ s'],
     ['Os mesmos itens', 'Gravação de tela real, MP4 fragmentado, 4 850 quadros', '4 850 de 4 850; diferença máxima 3,3 × 10⁻⁷ s'],
     ['Quadros 0, 1 000, 2 500 e 4 849 × quadros extraídos pelo ffmpeg', 'A mesma gravação', 'cada um igual ao quadro de mesmo número¹'],
-  ], 'elaborada pela Equipe MetricMod (2026). ¹ Diferença média de 0,9 a 1,7 em 255 níveis por canal, que corresponde à conversão de cores feita por cada decodificador.'));
+  ], 'elaborada pelo autor (2026). ¹ Diferença média de 0,9 a 1,7 em 255 níveis por canal, que corresponde à conversão de cores feita por cada decodificador.'));
 T.push(P('O quadro mostrado foi sempre o pedido, e os horários coincidiram com os do arquivo. As pequenas diferenças de cor vêm da conversão do formato de cor do vídeo para RGB, que cada decodificador faz com arredondamentos próprios; por isso, medidas de intensidade absoluta devem ser feitas, de preferência, em pilhas TIFF ou sequências de imagens sem compressão.'));
 T.push(H2('7.2', 'Intensidade ao longo do tempo'));
 T.push(P(`Para cada quadro, a intensidade da região escolhida (retângulo ou elipse) é calculada pelas mesmas funções da seção 4.2, com a máscara da seção 4.1, o que corresponde ao comando *Plot Z-axis Profile* do ImageJ, que mede a região em cada fatia da pilha. Numa pilha TIFF de 60 quadros, as médias das 60 fatias foram comparadas com as do ImageJ (Tabela ${13}).`.replace('${13}','13')));
@@ -311,13 +311,16 @@ T.push(bullet('A correção de perspectiva vale apenas para objetos no mesmo pla
 T.push(bullet('O MetricMod é destinado a pesquisa e ensino e não deve ser usado para diagnóstico clínico.'));
 
 T.push(H1('10', 'Conclusão'));
-T.push(P('Os testes mostram que as funções de medição do MetricMod 0.9.1 que existem no ImageJ produzem os mesmos resultados que o ImageJ 1.54u nas mesmas imagens, com resultados idênticos em todas as medidas comparadas. As funções que o ImageJ não oferece de forma nativa seguem métodos publicados, adotados por ferramentas validadas, e mediram valores reais conhecidos com erros entre 0% e 2,8%. Na janela de Vídeos, o quadro e o horário de cada imagem coincidiram com os do FFmpeg, e a intensidade ao longo do tempo coincidiu com o *Plot Z-axis Profile* do ImageJ. Os resultados são reprodutíveis: as imagens de teste, as macros do ImageJ e os scripts de comparação estão publicados com o código-fonte, na pasta codigo-fonte/testes do repositório https://github.com/metricmod/metricmod.github.io, e podem ser executados novamente a cada nova versão.'));
+T.push(P('Os testes mostram que as funções de medição do MetricMod 0.9.2 que existem no ImageJ produzem os mesmos resultados que o ImageJ 1.54u nas mesmas imagens, com resultados idênticos em todas as medidas comparadas. As funções que o ImageJ não oferece de forma nativa seguem métodos publicados, adotados por ferramentas validadas, e mediram valores reais conhecidos com erros entre 0% e 2,8%. Na janela de Vídeos, o quadro e o horário de cada imagem coincidiram com os do FFmpeg, e a intensidade ao longo do tempo coincidiu com o *Plot Z-axis Profile* do ImageJ. Os resultados são reprodutíveis: as imagens de teste, as macros do ImageJ e os scripts de comparação estão publicados com o código-fonte, na pasta codigo-fonte/testes do repositório https://github.com/metricmod/metricmod.github.io, e podem ser executados novamente a cada nova versão.'));
 T.push(P('Ao usar o MetricMod em trabalhos científicos, recomenda-se citar o programa com o número da versão, citar o ImageJ como referência dos métodos de medição (SCHNEIDER; RASBAND; ELICEIRI, 2012) e citar o método específico de cada função usada, conforme as referências deste relatório.'));
 
+const AU = require('../apendice/autoria.js');
 const REFS = [
+  AU.refs[0],
   'BEUCHER, S.; MEYER, F. The morphological approach to segmentation: the watershed transformation. *In*: DOUGHERTY, E. R. (ed.). **Mathematical morphology in image processing**. New York: Marcel Dekker, 1993. p. 433-481.',
   'BORGEFORS, G. Distance transformations in digital images. **Computer Vision, Graphics, and Image Processing**, [*s. l.*], v. 34, n. 3, p. 344-371, 1986.',
   'CHOUDHRY, P. High-throughput method for automated colony and cell counting by digital image analysis based on edge detection. **PLOS ONE**, [*s. l.*], v. 11, n. 2, e0148469, 2016. DOI: https://doi.org/10.1371/journal.pone.0148469.',
+  AU.refs[1],
   'FERREIRA, T.; RASBAND, W. **ImageJ user guide**: IJ 1.46r. Bethesda: National Institutes of Health, 2012. Disponível em: https://imagej.net/ij/docs/guide/. Acesso em: 22 nov. 2026.',
   'GASSMANN, M. *et al*. Quantifying Western blots: pitfalls of densitometry. **Electrophoresis**, [*s. l.*], v. 30, n. 11, p. 1845-1855, 2009.',
   'CHEN, Z. *et al*. 0.1% data makes Segment Anything slim. **arXiv**, 2312.05284, 2023. Disponível em: https://arxiv.org/abs/2312.05284. Acesso em: 30 nov. 2026.',
@@ -344,13 +347,28 @@ T.push(brk());
 T.push(HN('Referências'));
 REFS.forEach((r) => { T.push(new Paragraph({ children: rich(r), alignment: AlignmentType.LEFT, spacing: { line: 240, before: 0, after: 240 } })); });
 T.push(...require('../apendice/apendice.js')(D, { FONT, W, rich, run, numero: 'A' }));
+/* ---------- Apêndice B: autoria, IA e licenças ---------- */
+{
+  const parB = (t) => new Paragraph({ children: rich(t), alignment: AlignmentType.JUSTIFIED, spacing: { line: 360, before: 0, after: 0 }, indent: { firstLine: 709 } });
+  const tit = (t) => new Paragraph({ children: [run(t, { b: true })], spacing: { line: 360, before: 360, after: 120 }, keepNext: true });
+  T.push(new Paragraph({ pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { line: 360, after: 360 }, children: [run('APÊNDICE B – AUTORIA, USO DE INTELIGÊNCIA ARTIFICIAL E LICENÇAS', { b: true })] }));
+  T.push(tit('B.1 Autoria e licença'));
+  const ntab = nt + 1;
+  AU.autoria.forEach((t) => T.push(parB(t.replace('{T}', String(ntab)).replace('{T2}', String(ntab + 1)))));
+  T.push(tit('B.2 Declaração de uso de inteligência artificial'));
+  T.push(parB(AU.ia.intro)); novaLista();
+  AU.ia.itens.forEach((t) => T.push(bullet(t)));
+  T.push(tit('B.3 Componentes de terceiros'));
+  AU.tabela.grupos.forEach(([g, rs]) => T.push(...TAB(g, AU.tabela.cols, AU.tabela.widths, rs, AU.tabela.fonte, [AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.LEFT])));
+}
+
 
 /* ======================= DOCUMENTO ======================= */
 const page = { size: { width: 11906, height: 16838 }, margin: { top: 1701, left: 1701, bottom: 1134, right: 1134, header: 1134 } };
 const hdr = new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] });
 const emptyHdr = new Header({ children: [new Paragraph({ children: [] })] });
 const doc = new Document({
-  creator: 'Equipe MetricMod', title: 'Verificação da equivalência entre os métodos de medição do MetricMod e os do ImageJ', language: 'pt-BR',
+  creator: 'Fernando Wilson de Morais Dourado', title: 'Verificação da equivalência entre os métodos de medição do MetricMod e os do ImageJ', language: 'pt-BR',
   styles: {
     default: { document: { run: { font: FONT, size: 24 } } },
     paragraphStyles: [

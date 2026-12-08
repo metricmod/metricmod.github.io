@@ -121,14 +121,18 @@
     validationNote: 'Testes feitos com imagens geradas por computador, em que o valor real é conhecido, e com o ImageJ 1.54u compilado do código-fonte oficial. A validação com amostras reais de laboratório está em andamento e será publicada aqui.',
 
     credits: [
+      '<b>Autor:</b> Fernando Wilson de Morais Dourado. Código-fonte aberto sob a licença MIT (Copyright (c) 2026 Fernando Wilson de Morais Dourado). "Equipe MetricMod" é o nome do projeto.',
+      '<b>Uso de inteligência artificial na construção:</b> o código, os testes e a documentação foram escritos com auxílio do assistente de programação Claude (Anthropic), sob direção do autor, que definiu os requisitos, revisou e aprovou cada versão e responde pelo conteúdo. Nenhuma função de medição foi publicada sem teste automatizado contra o ImageJ ou contra um valor real conhecido; os testes estão publicados com o código. O assistente não é autor do programa.',
       'Os algoritmos de medição seguem as convenções do <b>ImageJ 1.54</b> (Wayne Rasband, National Institutes of Health, EUA), que é de domínio público, e foram conferidos contra ele. Alguns trechos do núcleo de cálculo (subtração de fundo por rolling ball, traçado de contorno e perímetro, regra de pixels de polígonos) são traduções para JavaScript do código-fonte do ImageJ 1.54u. O MetricMod não é afiliado ao NIH nem ao projeto ImageJ.',
       'Referência do ImageJ: Schneider, C. A.; Rasband, W. S.; Eliceiri, K. W. NIH Image to ImageJ: 25 years of image analysis. <i>Nature Methods</i>, v. 9, p. 671–675, 2012.',
       'Os demais métodos estão citados junto de cada ferramenta.',
-      'Código-fonte aberto sob a licença MIT: https://github.com/metricmod/metricmod.github.io',
-      'Recorte por IA: Transformers.js (Hugging Face, licença Apache 2.0) e modelo SlimSAM-77 (licença Apache 2.0), baixados sob demanda.',
+      'Código-fonte e testes: https://github.com/metricmod/metricmod.github.io',
+      'Recorte por IA (opcional): Transformers.js (Hugging Face, licença Apache 2.0), ONNX Runtime Web (Microsoft, licença MIT) e modelo SlimSAM-77 (licença Apache 2.0), baixados pelo seu navegador só quando você usa a função; rodam no aparelho e nenhuma imagem é enviada a servidores.',
+      'Fotos de exemplo, imagens de teste e ícones: criados para o projeto, sob a licença MIT. A lista completa de programas usados na construção e nos testes, com versões e licenças, está no relatório de validação.',
     ],
 
     changelog: [
+      ['0.9.2', 'Autoria (Fernando Wilson de Morais Dourado) nos créditos, na licença e nas formas de citar; declaração de uso de inteligência artificial na construção e lista de componentes de terceiros com licenças.'],
       ['0.9.1', 'Vídeos: leitura de MP4 fragmentado (gravações de tela, como as do OBS e do Windows, e de alguns celulares). Conferido quadro a quadro com o ffprobe numa gravação real de 4.850 quadros.'],
       ['0.9.0', 'Janela de Vídeos: MP4, WebM, pilhas TIFF e sequências de imagens quadro a quadro, com o horário do arquivo; rastreamento manual com distância e velocidade; intensidade ao longo do tempo; extrair quadros (para as fotos ou em ZIP). Elipse e retângulo com cantos em pixels inteiros e Feret da elipse como no ImageJ.'],
       ['0.8.2', 'Aviso de download da IA só aparece quando o modelo está sendo baixado.'],

@@ -1869,8 +1869,8 @@
   function citations() {
     const d = new Date(), ano = '__YEAR__', acesso = `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
     return {
-      abnt: `METRICMOD. <i>MetricMod</i>: medição de imagens científicas. Versão ${APP_VERSION}. [<i>S. l.</i>]: MetricMod, ${ano}. Programa de computador. Disponível em: ${AB.url}. Acesso em: ${acesso}.`,
-      apa: `MetricMod. (${ano}). <i>MetricMod: Medição de imagens científicas</i> (Versão ${APP_VERSION}) [Software]. ${AB.url}`,
+      abnt: `DOURADO, Fernando Wilson de Morais. <i>MetricMod</i>: medição de imagens científicas. Versão ${APP_VERSION}. [<i>S. l.</i>]: o autor, ${ano}. Programa de computador. Disponível em: ${AB.url}. Acesso em: ${acesso}.`,
+      apa: `Dourado, F. W. de M. (${ano}). <i>MetricMod: Medição de imagens científicas</i> (Versão ${APP_VERSION}) [Software]. ${AB.url}`,
       metodo: `As medições foram feitas no MetricMod, versão ${APP_VERSION} (${AB.url}). A escala espacial foi definida por um objeto de medida conhecida presente em cada foto. [Descreva aqui as medidas usadas, por exemplo: a área foliar foi obtida pela detecção automática do contorno; o comprimento e a largura, pelos diâmetros de Feret máximo e mínimo.]`,
     };
   }

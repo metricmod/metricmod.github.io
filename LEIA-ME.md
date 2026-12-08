@@ -111,4 +111,6 @@ Corrigir iluminação: mesmo algoritmo do Subtract Background (rolling ball) do 
 - `docs/imagej-comandos.tsv` — as 511 funções do ImageJ, para escolher as próximas.
 
 ## Licença
-Código aberto sob a licença MIT (arquivo LICENSE). Os métodos de medição seguem o ImageJ, que é de domínio público.
+Autor: Fernando Wilson de Morais Dourado. Código aberto sob a licença MIT (arquivo LICENSE). Os métodos de medição seguem o ImageJ, que é de domínio público.
+
+O código, os testes e a documentação foram escritos com auxílio do assistente de programação Claude (Anthropic), sob direção do autor, que responde pelo conteúdo. Nenhuma função de medição é publicada sem teste automatizado contra o ImageJ ou contra um valor real conhecido (pasta codigo-fonte/testes). A declaração completa de uso de IA e a lista de componentes de terceiros com licenças estão no relatório de validação.
