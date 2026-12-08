@@ -7,6 +7,5 @@ const pts=[]; for(let y=120;y<980;y+=6)for(let x=270;x<1130;x+=6){ if(Math.hypot
 const st=(get)=>{const v=pts.map(([x,y])=>get(x,y)); const m=v.reduce((s,a)=>s+a,0)/v.length; const sd=Math.sqrt(v.reduce((s,a)=>s+(a-m)**2,0)/v.length); let lo=Infinity,hi=-Infinity; v.forEach(a=>{lo=Math.min(lo,a);hi=Math.max(hi,a)}); return `média ${m.toFixed(1)}\tdesvio ${sd.toFixed(2)}\tCV ${(100*sd/m).toFixed(2)}%\tamplitude ${(hi-lo).toFixed(1)}`;};
 console.log('pontos de ágar', pts.length);
 console.log('original        ', st((x,y)=>g0[y][x]));
-const c=MM.flatField(rgba,W,H,60); console.log('MetricMod (r=60) ', st((x,y)=>{const k=(y*W+x)*4; return Math.round((c[k]+c[k+1]+c[k+2])/3);}));
 for(const r of [60,150]){const g=txt(`rel/rbd${r}.txt`); console.log(`ImageJ rolling ${r}`, st((x,y)=>g[y][x]));}
 // colônias contadas após cada correção (mesmo procedimento do teste)

@@ -7,4 +7,5 @@ for t in test-core.js test-int.js test-perfil.js test-maolivre.js test-cobertura
 echo "== test-tiff.mjs"; node test-tiff.mjs
 echo "== test-png16.mjs"; node test-png16.mjs
 if [ -f rel/tif-g16.tif.txt ]; then echo "== test-tiff-ij.mjs"; node test-tiff-ij.mjs; fi
+if [ -f rel/g0.txt ]; then echo "== rel/comp.js (cinza, Otsu, gel)"; node rel/comp.js; fi
 if [ -f rel/rbD60.txt ]; then echo "== rel/rbtest.js (rolling ball)"; node rel/rbtest.js; fi

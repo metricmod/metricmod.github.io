@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" font-family="Liberation Sans, Arial, sans-serif" font-size="22">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+    <style>
+      .b{fill:#fff;stroke:#000;stroke-width:2}
+      .g{fill:#ececec;stroke:#000;stroke-width:2}
+      .d{fill:none;stroke:#000;stroke-width:2;stroke-dasharray:8 6}
+      .l{stroke:#000;stroke-width:2;fill:none;marker-end:url(#a)}
+      .t{font-weight:bold}
+      .s{font-size:18px}
+      .h{font-size:24px;font-weight:bold}
+    </style>
+  </defs>
+  <rect width="1600" height="980" fill="#fff"/>
+
+  <!-- (a) construção -->
+  <text x="30" y="40" class="h">(a) Construção, verificação e distribuição</text>
+  <rect x="30" y="65" width="1540" height="370" class="d"/>
+
+  <rect x="60" y="95" width="330" height="310" class="g"/>
+  <text x="80" y="128" class="t">Código-fonte (src/)</text>
+  <text x="80" y="160" class="s">core.js — núcleo de cálculo (MM)</text>
+  <text x="80" y="185" class="s">app.js — interface e fluxos</text>
+  <text x="80" y="210" class="s">video.js — janela de Vídeos</text>
+  <text x="80" y="235" class="s">ia.js — recorte por IA (opcional)</text>
+  <text x="80" y="260" class="s">index.html, style.css</text>
+  <text x="80" y="285" class="s">about.js — métodos e validação</text>
+  <text x="80" y="310" class="s">protocols.js — protocolos prontos</text>
+  <text x="80" y="335" class="s">examples.js — fotos de exemplo</text>
+  <text x="80" y="360" class="s">pwa/ — sw.js, manifesto, ícones</text>
+  <text x="80" y="385" class="s">VERSION</text>
+
+  <rect x="480" y="190" width="200" height="110" class="b"/>
+  <text x="580" y="235" text-anchor="middle" class="t">build.sh</text>
+  <text x="580" y="265" text-anchor="middle" class="s">junta os arquivos</text>
+  <text x="580" y="288" text-anchor="middle" class="s">e insere a versão</text>
+  <line x1="390" y1="245" x2="476" y2="245" class="l"/>
+
+  <rect x="770" y="105" width="330" height="110" class="b"/>
+  <text x="935" y="150" text-anchor="middle" class="t">dist/MetricMod.html</text>
+  <text x="935" y="180" text-anchor="middle" class="s">arquivo único, abre sem internet</text>
+  <rect x="770" y="275" width="330" height="110" class="b"/>
+  <text x="935" y="320" text-anchor="middle" class="t">site/ (PWA)</text>
+  <text x="935" y="350" text-anchor="middle" class="s">index.html, sw.js, manifesto</text>
+  <line x1="680" y1="225" x2="766" y2="170" class="l"/>
+  <line x1="680" y1="270" x2="766" y2="320" class="l"/>
+
+  <rect x="1190" y="275" width="350" height="110" class="b"/>
+  <text x="1365" y="320" text-anchor="middle" class="t">GitHub Pages</text>
+  <text x="1365" y="350" text-anchor="middle" class="s">metricmod.github.io</text>
+  <line x1="1100" y1="330" x2="1186" y2="330" class="l"/>
+
+  <rect x="1190" y="95" width="350" height="140" class="g"/>
+  <text x="1210" y="128" class="t">Verificação</text>
+  <text x="1210" y="160" class="s">ImageJ 1.54u (macros) → referências</text>
+  <text x="1210" y="188" class="s">Node: core.js × ImageJ e valor real</text>
+  <text x="1210" y="216" class="s">Playwright + Chrome: interface</text>
+  
+
+  <!-- (b) execução -->
+  <text x="30" y="490" class="h">(b) Execução no navegador (computador ou celular)</text>
+  <rect x="30" y="515" width="1540" height="440" class="d"/>
+
+  <rect x="70" y="560" width="300" height="150" class="b"/>
+  <text x="220" y="600" text-anchor="middle" class="t">Entrada</text>
+  <text x="220" y="630" text-anchor="middle" class="s">JPG, PNG, WebP, BMP, HEIC*</text>
+  <text x="220" y="655" text-anchor="middle" class="s">TIFF (decodificador próprio)</text>
+  <text x="220" y="680" text-anchor="middle" class="s">vídeo MP4, WebM (WebCodecs)</text>
+  <text x="220" y="703" text-anchor="middle" class="s">projeto .metricmod</text>
+
+  <rect x="470" y="560" width="330" height="150" class="b"/>
+  <text x="635" y="600" text-anchor="middle" class="t">Interface (app.js)</text>
+  <text x="635" y="635" text-anchor="middle" class="s">ferramentas, protocolos,</text>
+  <text x="635" y="662" text-anchor="middle" class="s">tela (canvas), resultados,</text>
+  <text x="635" y="689" text-anchor="middle" class="s">lote, celular, vídeos, IA</text>
+  <line x1="370" y1="635" x2="466" y2="635" class="l"/>
+
+  <rect x="900" y="560" width="330" height="150" class="g"/>
+  <text x="1065" y="600" text-anchor="middle" class="t">Núcleo (core.js)</text>
+  <text x="1065" y="635" text-anchor="middle" class="s">66 funções, sem acesso à tela:</text>
+  <text x="1065" y="662" text-anchor="middle" class="s">segmentação, medidas,</text>
+  <text x="1065" y="689" text-anchor="middle" class="s">intensidade, TIFF, MP4, fundo</text>
+  <line x1="800" y1="620" x2="896" y2="620" class="l"/>
+  <line x1="896" y1="655" x2="804" y2="655" class="l"/>
+
+  <rect x="1310" y="560" width="230" height="150" class="b"/>
+  <text x="1425" y="600" text-anchor="middle" class="t">Saída</text>
+  <text x="1425" y="635" text-anchor="middle" class="s">planilha .csv</text>
+  <text x="1425" y="662" text-anchor="middle" class="s">imagem marcada .png</text>
+  <text x="1425" y="689" text-anchor="middle" class="s">projeto, protocolo</text>
+  <path d="M635,560 L635,535 L1425,535 L1425,556" class="l"/>
+
+  <rect x="470" y="780" width="330" height="140" class="b"/>
+  <text x="635" y="815" text-anchor="middle" class="t">Armazenamento local</text>
+  <text x="635" y="848" text-anchor="middle" class="s">IndexedDB: salvamento automático</text>
+  <text x="635" y="875" text-anchor="middle" class="s">localStorage: aparência,</text>
+  <text x="635" y="900" text-anchor="middle" class="s">protocolos, tutorial</text>
+  <line x1="635" y1="710" x2="635" y2="776" class="l"/>
+
+  <rect x="900" y="780" width="330" height="140" class="b"/>
+  <text x="1065" y="815" text-anchor="middle" class="t">Service worker</text>
+  <text x="1065" y="848" text-anchor="middle" class="s">guarda o app (uso sem internet)</text>
+  <text x="1065" y="875" text-anchor="middle" class="s">e avisa quando há versão nova</text>
+
+  <text x="70" y="945" class="s">* HEIC apenas no Safari. Nenhum dado é enviado para fora do aparelho.</text>
+</svg>

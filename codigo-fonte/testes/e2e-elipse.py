@@ -14,7 +14,7 @@ async def main():
         sc=lambda X,Y: pg.evaluate("([x,y])=>{const r=document.getElementById('cv').getBoundingClientRect(),v=MetricMod.S.view;return [r.left+x*v.z+v.ox, r.top+y*v.z+v.oy]}",[X,Y])
         a=await sc(x,y); c=await sc(x+w,y+h)
         await pg.mouse.move(*a); await pg.mouse.down(); await pg.mouse.move(*c,steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
-        r=await pg.evaluate("()=>{const S=MetricMod.S,o=S.objs[S.objs.length-1];return {box:o.box, n:MM.maskCount(o.mask)}}")
+        r=await pg.evaluate("()=>{const S=MetricMod.S,o=S.objs[S.objs.length-1];const m=MetricMod.measureArea(o);return {box:o.box, n:MM.maskCount(o.mask), per:m.perimeter, fe:m.feret, mf:m.minFeret, mean:m.int&&m.int.mean}}")
         out.append((mode,r))
     print('ERROS', errs); await b.close(); return out
 out=asyncio.run(main())
@@ -24,4 +24,5 @@ for mode,r in out:
 mac+='File.saveString(s,"/tmp/el_ij.csv");\n'; open('/tmp/el.ijm','w').write(mac)
 subprocess.run(['/home/claude/projeto/ferramentas/rodar-macro-referencia.sh','/tmp/el.ijm'],capture_output=True,timeout=120)
 ij=[l.split(',') for l in open('/tmp/el_ij.csv').read().split()]
-for (mode,r),q in zip(out,ij): print(mode, r['box'], 'pixels MetricMod', r['n'], '| ImageJ', q[0])
+for (mode,r),q in zip(out,ij):
+  print(mode, r['box'], 'pixels', r['n'], '/', q[0], '| perímetro', round(r['per'],6), '/', q[2], '| Feret', round(r['fe'],6), '/', q[3], '| Feret mín.', round(r['mf'],6), '/', q[4], '| média', round(r['mean'],6), '/', q[1])

@@ -1966,6 +1966,6 @@
   }
   $('btnVideo').onclick = () => { if (window.MM_VIDEO) MM_VIDEO.open(); else toast('A função de vídeos não está disponível nesta cópia.'); };
   window.MM_VERSION = '__VERSION__';
-  window.MetricMod = { S, loadFile, setTool, action, addCanvases, toast }; // para testes e para a janela de vídeos
+  window.MetricMod = { S, measureArea, loadFile, setTool, action, addCanvases, toast }; // para testes e para a janela de vídeos
   refreshAll();
 })();
